@@ -40,7 +40,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 ## Att kontrollera
 - Känns de långa dragen i Lavin lagom långa? Tempot är sänkt så att man hinner följa med, och dragen tar nu högst cirka 25 sekunder.
 - Är kulregnet i vinstrutan lagom mycket och lagom långt?
-- Prova på riktig mobil, i Safari och i Firefox.
+- Prova i Safari på iPhone och i Firefox. Provat och fungerar bra: Chrome på Samsung Galaxy S25 FE (31 december 2026).
 
 ## Klart
 - Senaste draget markeras: streckad ring där det började, hel ring där sista stenen hamnade.
