@@ -52,13 +52,17 @@
   </dialog>
 
   <dialog id="end-dialog" aria-labelledby="end-title">
-    <form method="dialog">
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <form method="dialog" id="end-card">
       <h2 id="end-title"></h2>
-      <p class="score" id="end-score"></p>
       <p id="end-note"></p>
+      <div class="score" id="end-score" role="img">
+        <div class="bowl" data-player="0"><b></b><span>Spelare 1</span></div>
+        <div class="bowl" data-player="1"><b></b><span>Spelare 2</span></div>
+      </div>
       <div class="actions">
         <button type="submit" class="quiet" value="look">Se brädet</button>
-        <button type="submit" class="primary" value="again">Nytt spel</button>
+        <button type="submit" class="primary" value="again" autofocus>Nytt spel</button>
       </div>
     </form>
   </dialog>

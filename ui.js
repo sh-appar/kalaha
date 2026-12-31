@@ -327,12 +327,109 @@
     const [a, b] = [game.pits[6], game.pits[13]];
     const draw = game.winner === "draw";
     $("end-title").textContent = draw ? "Oavgjort!" : `${NAMES[game.winner]} vinner!`;
-    $("end-score").textContent = `${Math.max(a, b)}–${Math.min(a, b)}`;
-    $("end-note").textContent = draw ? "Ni samlade lika många stenar." : `${NAMES[1 - game.winner]} fick ${stenar(Math.min(a, b))}.`;
+    $("end-note").textContent = verdict(a, b);
+    $("end-score").setAttribute("aria-label", `${NAMES[0]}: ${stenar(a)}. ${NAMES[1]}: ${stenar(b)}.`);
+    $("end-card").dataset.winner = game.winner;
     say(`Spelet är slut. ${$("end-title").textContent}`);
     document.querySelectorAll("dialog[open]").forEach((d) => d.close("cancel"));
     $("end-dialog").returnValue = "";
     $("end-dialog").showModal();
+    celebrate([a, b], draw);
+  }
+
+  // Antalet stenar är alltid jämnt, så minsta möjliga skillnad är två.
+  function verdict(a, b) {
+    const diff = Math.abs(a - b);
+    const share = diff / (a + b);
+    if (diff === 0) return "Ni samlade lika många stenar.";
+    if (diff === 2) return "Med minsta möjliga marginal!";
+    if (share <= 0.17) return "En jämn match.";
+    if (share <= 0.5) return "En klar seger.";
+    return "Total utklassning!";
+  }
+
+  // Räknar upp poängen i samma takt för båda, så att vinnaren går om till sist,
+  // och låter glaskulor regna bakom rutan. Avbryts när rutan stängs.
+  let frame = 0;
+  function celebrate(scores, draw) {
+    cancelAnimationFrame(frame);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bowls = [...document.querySelectorAll("#end-score .bowl")];
+    const most = Math.max(...scores);
+    const canvas = $("rain");
+    const pen = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const [width, height] = [innerWidth, innerHeight];
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    pen.scale(dpr, dpr);
+    const card = $("end-card");
+    const [left, top, right] = [card.offsetLeft, card.offsetTop, card.offsetLeft + card.offsetWidth];
+
+    const showScores = (part) => bowls.forEach((bowl, p) => {
+      bowl.querySelector("b").textContent = Math.min(scores[p], Math.round(most * part));
+      bowl.classList.toggle("won", part === 1 && !draw && scores[p] === most);
+    });
+    showScores(calm ? 1 : 0);
+    if (calm) return;
+
+    const size = Math.max(9, Math.min(16, width / 60)); // kulans radie
+    const balls = draw ? [] : Array.from({ length: Math.round(Math.min(90, 30 + width / 20)) }, (_, i) => ({
+      x: Math.random() * width,
+      y: -size - Math.random() * height * 0.3,
+      vx: (Math.random() - 0.5) * 260,
+      vy: 0,
+      r: size * (0.8 + Math.random() * 0.4),
+      wait: Math.random() * 1.3,
+      image: glassBall(GLASS[i % GLASS.length], size * 2 * dpr),
+    }));
+
+    const begin = performance.now();
+    let last = begin;
+    function tick(now) {
+      const time = Math.max(0, now - begin) / 1000;
+      const dt = Math.min(0.033, Math.max(0, now - last) / 1000);
+      last = now;
+      showScores(Math.min(1, Math.max(0, time - 0.3) / 1.6));
+      pen.clearRect(0, 0, width, height);
+      pen.globalAlpha = Math.max(0, Math.min(1, (3.6 - time) / 0.6));
+      for (const ball of balls) {
+        if (time < ball.wait) continue;
+        const before = ball.y + ball.r;
+        ball.vy += 2000 * dt;
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        const onCard = before <= top && ball.x > left && ball.x < right;
+        const floor = (onCard ? top : height) - ball.r;
+        if (ball.y > floor && ball.vy > 0) {
+          ball.y = floor;
+          ball.vy *= -0.55;
+        }
+        pen.drawImage(ball.image, ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
+      }
+      if (time < 3.6) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  // En färdigritad glaskula, i samma stil som stenarna på brädet.
+  function glassBall(color, size) {
+    const image = document.createElement("canvas");
+    image.width = image.height = Math.ceil(size);
+    const pen = image.getContext("2d");
+    pen.scale(image.width, image.width);
+    const layerOn = (x, y, r, stops) => {
+      const g = pen.createRadialGradient(x, y, 0, x, y, r);
+      stops.forEach(([at, c]) => g.addColorStop(at, c));
+      pen.fillStyle = g;
+      pen.beginPath();
+      pen.arc(0.5, 0.5, 0.49, 0, Math.PI * 2);
+      pen.fill();
+    };
+    layerOn(0.5, 0.5, 0.5, [[0, color], [1, color]]);
+    layerOn(0.64, 0.76, 0.85, [[0, "rgb(255 255 255 / .45)"], [0.42, "rgb(255 255 255 / 0)"], [0.43, "rgb(0 0 0 / 0)"], [1, "rgb(0 0 0 / .5)"]]);
+    layerOn(0.32, 0.26, 0.32, [[0, "rgb(255 255 255 / .95)"], [0.22, "rgb(255 255 255 / .9)"], [0.5, "rgb(255 255 255 / .25)"], [1, "rgb(255 255 255 / 0)"]]);
+    return image;
   }
 
   function askNewGame(first) {
@@ -359,6 +456,7 @@
     }
   });
   $("end-dialog").addEventListener("close", (e) => {
+    cancelAnimationFrame(frame);
     if (e.target.returnValue === "again") askNewGame();
   });
 
