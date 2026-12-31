@@ -93,10 +93,10 @@ test("13 stenar går ett helt varv och ger stöld", () => {
   assert.deepEqual(r.state.pits, [0,1,1,1,1,1,1+3,2,2,2,2,2,0,0]);
 });
 
-test("spelslut: den andra får sina kvarvarande stenar", () => {
+test("spelslut: den som tömmer sin sida får motståndarens stenar", () => {
   const r = R.play(at([0,0,0,0,0,1,20,3,0,2,0,0,0,22]), 5);
   assert.equal(r.state.over, true);
-  assert.deepEqual([r.state.pits[6], r.state.pits[13], r.state.winner], [21, 27, 1]);
+  assert.deepEqual([r.state.pits[6], r.state.pits[13], r.state.winner], [26, 22, 0]);
   assert.ok(!types(r).includes("extra"), "spelslut går före extratur");
   assert.deepEqual(R.legalMoves(r.state), []);
 });
@@ -104,11 +104,11 @@ test("spelslut: den andra får sina kvarvarande stenar", () => {
 test("spelslut när draget tömmer motståndarens sida", () => {
   const r = R.play(at([1,0,0,0,0,4,20,0,0,0,0,5,0,18]), 0);
   assert.equal(r.state.over, true);
-  assert.deepEqual([r.state.pits[6], r.state.pits[13], r.state.winner], [30, 18, 0]);
+  assert.deepEqual([r.state.pits[6], r.state.pits[13], r.state.winner], [26, 22, 0]);
 });
 
 test("oavgjort", () => {
-  assert.equal(R.play(at([0,0,0,0,0,1,23,1,0,0,0,0,0,23]), 5).state.winner, "draw");
+  assert.equal(R.play(at([0,0,0,0,0,1,22,1,0,0,0,0,0,24]), 5).state.winner, "draw");
 });
 
 test("ogiltiga drag stoppas", () => {

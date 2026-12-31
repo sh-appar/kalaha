@@ -15,6 +15,7 @@ Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 - Sista stenen i en grop med stenar, på valfri sida: ta upp allt och fortsätt dela ut.
 - Sista stenen i eget bo: extratur från valfri egen grop.
 - Sista stenen i en tom grop: turen är slut. På egen sida med stenar mittemot blir det först stöld.
+- Spelet slutar när en sida är tom. Den som har tom sida får motståndarens kvarvarande stenar, oavsett vem som gjorde sista draget.
 - Antalet stenar i de små groparna är dolt som standard, eftersom siffrorna hjälper för mycket.
 
 ## Regler

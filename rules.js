@@ -80,6 +80,7 @@
     }
 
     // Spelslut kontrolleras när hela draget är klart, och går före extratur.
+    // Den som har tom sida får motståndarens kvarvarande stenar.
     const sideEmpty = (p) => pitsOf(p).every((i) => pits[i] === 0);
     if (sideEmpty(0) || sideEmpty(1)) {
       for (const p of [0, 1]) {
@@ -90,8 +91,9 @@
           count += pits[i];
           pits[i] = 0;
         }
-        pits[STORES[p]] += count;
-        events.push({ type: "sweep", player: p, from, store: STORES[p], count });
+        const receiver = 1 - p;
+        pits[STORES[receiver]] += count;
+        events.push({ type: "sweep", player: receiver, from, store: STORES[receiver], count });
       }
       const winner = pits[6] === pits[13] ? "draw" : pits[6] > pits[13] ? 0 : 1;
       events.push({ type: "end", winner });
