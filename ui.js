@@ -274,6 +274,7 @@
     $("banner").classList.remove("show");
     cells.forEach((c) => c.classList.remove("just-stolen", "relay"));
     markLastMove();
+    endFinale();
     board.classList.toggle("show-counts", showCounts);
     layer.replaceChildren();
     layer.style.removeProperty("--move");
@@ -324,6 +325,54 @@
     }
   }
 
+  /* ---------- Finalen: den med tom sida tar rubbet ---------- */
+
+  // En bokstav i varje tom grop, alltså högst sex tecken. Kortare ord centreras.
+  const FINALE_WORD = "RUBBET";
+
+  function startFinale(player, from, store, text) {
+    $("finale").textContent = text;
+    $("finale").dataset.player = player;
+    board.style.setProperty("--turn", `var(--p${player})`);
+    board.dataset.turn = player;
+    document.querySelectorAll(".player").forEach((el) => {
+      el.classList.remove("active");
+      el.querySelector(".turn").textContent = "";
+    });
+    for (const pit of from) {
+      cells[pit].classList.add("prize");
+      piles[pit].forEach((stone, i) => {
+        stone.style.setProperty("--late", `${i * -90 - pit * 70}ms`);
+        stone.classList.add("eager");
+      });
+    }
+    cells[store].classList.add("prize");
+
+    // Bokstäverna läses från vänster, eller uppifrån när brädet står på höjden.
+    const place = (pit) => wellBox(pit).x + wellBox(pit).y;
+    const pits = R.pitsOf(player).sort((a, b) => place(a) - place(b));
+    const letters = [...FINALE_WORD];
+    const first = Math.floor((pits.length - letters.length) / 2);
+    letters.forEach((letter, i) => {
+      const cell = cells[pits[first + i]];
+      const ball = document.createElement("span");
+      ball.className = "letter";
+      ball.textContent = letter;
+      ball.style.setProperty("--i", i);
+      ball.style.setProperty("--tilt", `${[-9, 6, -5, 8, -7, 5][i]}deg`);
+      cell.querySelector(".well").append(ball);
+      cell.classList.add("lettered");
+    });
+    board.classList.add("finale");
+  }
+
+  function endFinale() {
+    board.classList.remove("finale");
+    board.querySelectorAll(".letter").forEach((ball) => ball.remove());
+    cells.forEach((cell) => cell.classList.remove("prize", "lettered"));
+    layer.querySelectorAll(".eager").forEach((stone) => stone.classList.remove("eager"));
+  }
+
   let hand = [];
   let sown = 0; // antal stenar som delats ut i det här draget
 
@@ -343,6 +392,7 @@
         const stone = piles[pit].pop();
         cells[pit].querySelector(".count").textContent = piles[pit].length;
         piles[store].push(stone);
+        stone.classList.remove("eager");
         stone.classList.add("held");
         arrange(store, landed);
         setTimeout(() => {
@@ -395,9 +445,15 @@
       from.forEach((pit) => cells[pit].classList.remove("just-stolen"));
       await moveToStore(from, store);
     },
-    async sweep({ from, store }) {
-      await wait(500);
+    async sweep({ player, from, store, count }) {
+      await wait(400);
+      const text = `${names[player]} tar ${whose(names[1 - player])} ${count === 1 ? "sista sten" : `${count} sista stenar`}`;
+      say(`${text}.`);
+      startFinale(player, from, store, text);
+      await wait(2300);
       await moveToStore(from, store);
+      await wait(250);
+      endFinale();
     },
     async extra({ player }) {
       showBanner("Extratur!", player);

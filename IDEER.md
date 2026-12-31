@@ -17,7 +17,6 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
   - **Djungel.** Lövprassel, Apbus, Lianrace, Papegojfest, Gorillavrål, Djungelkungen vaknar.
   - **Rymden.** Stjärnfall, Raketstart, Ljusfart, Meteorregn, Supernova, Svarta hålet vaknar.
   - **Havsbotten.** Bubbla, Fiskstim, Strömvirvel, Valplask, Jättevåg, Kraken vaknar.
-- **Final: "Anna tar rubbet!".** När en sida är tom tonas brädet ner och en skylt slår ner med antalet stenar, till exempel "+9", och en kort förklaring. De sista stenarna hoppar på plats i ungefär två sekunder och flyger sedan en och en till boet medan skylten räknar ner. En provversion är gjord och uppskattad men inte godkänd än. Återstår att testa mobilstorlek och långa namn.
 
 ## Senare
 - **Spela mot datorn.** En datormotståndare, så att man kan spela även när man är ensam. Behöver ingen server och är enklare att bygga än spel på två enheter. Olika svårighetsgrader, förslagsvis Lätt, Medel och Svår, där Lätt gör rimliga drag men missar saker ibland. Ska finnas i både Klassiskt och Lavin.
@@ -35,6 +34,12 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
   - **Djungel.** Grönska och gamla ruiner. Vid märket Papegojfest lyfter en flock papegojor.
   - **Rymden.** Mörkt med stjärnor, och stenar som små planeter. Vid märket Meteorregn kommer ett meteorregn.
   - **Havsbotten.** Blått ljus, med pärlor som stenar. Vid märket Valplask glider en val förbi.
+- **App och fler språk.** Spelet som app på Google Play och App Store, med andra språk än svenska. Alla texter i spelet behöver då översättas. Finalens ord får ha högst sex tecken, en bokstav per tom grop, och behöver inte vara en översättning av "rubbet". Förslag som någon som talar språket bör godkänna:
+  - **Engelska.** SWEEP!
+  - **Tyska.** ALLES!
+  - **Spanska.** ¡TODO!
+  - **Finska.** KAIKKI
+  - **Arabiska, hindi och andra språk där bokstäverna sitter ihop.** En vanlig skylt i stället för bokstäver.
 - **Version 2: spela på två enheter.** Spela mot någon på en annan enhet via en länk.
 
 ## Att kontrollera
@@ -43,6 +48,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - Prova i Safari på iPhone och i Firefox. Provat och fungerar bra: Chrome på Samsung Galaxy S25 FE (31 december 2026).
 
 ## Klart
+- Final: när en sida är tom faller bokstäverna R-U-B-B-E-T ner i de tomma groparna, innan de sista stenarna flyger till boet.
 - Senaste draget markeras: streckad ring där det började, hel ring där sista stenen hamnade.
 - Tydligare turbyte: brädets kant glöder på den sida som ska spela.
 - Mer tyngd i stölden: stenarna flyger en och en till boet medan siffran tickar upp. Gäller även när kvarvarande stenar samlas in i slutet.
