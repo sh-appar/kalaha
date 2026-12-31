@@ -3,7 +3,7 @@
 Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## På gång
-- **Spelarnamn.** Två frivilliga namnfält i "Nytt spel", gult för Spelare 1 och blått för Spelare 2. Tomt fält ger "Spelare 1" eller "Spelare 2". Namnen används överallt i spelet, sparas i webbläsaren till nästa gång och får vara högst 14 tecken. Förslaget väntar på godkännande.
+Inget just nu.
 
 ## Finlir
 Idéer som inte är beslutade än, med dem som troligen ger mest först.
@@ -46,5 +46,6 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - Prova på riktig mobil, i Safari och i Firefox.
 
 ## Klart
+- Spelarnamn: två frivilliga namnfält i "Nytt spel". Namnen används överallt och sparas i webbläsaren till nästa gång.
 - Ny vinstruta med vinnarens färg, uppräknad poäng och regn av glaskulor.
 - Två spellägen: Klassiskt och Lavin.

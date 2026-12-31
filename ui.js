@@ -8,7 +8,8 @@
   "use strict";
   const R = window.KalahaRules;
   const $ = (id) => document.getElementById(id);
-  const NAMES = ["Spelare 1", "Spelare 2"];
+  const DEFAULT_NAMES = ["Spelare 1", "Spelare 2"];
+  const names = loadNames();
   const MODE_NAMES = { classic: "Klassiskt", avalanche: "Lavin" };
   const GLASS = ["#c5304a", "#e0912a", "#2c9a69", "#3b6fd4", "#8c57c4", "#dcd8cc"];
 
@@ -57,6 +58,35 @@
       setTimeout(() => (mine === round ? done() : cancel(CANCELLED)), Math.max(0, due - now))
     );
   }
+
+  /* ---------- Spelarnas namn ---------- */
+
+  // Tomt eller ogiltigt namn ger "Spelare 1" eller "Spelare 2".
+  function cleanName(text, player) {
+    return String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 14).trim() || DEFAULT_NAMES[player];
+  }
+
+  // Namnen sparas i webbläsaren. Går inte det fungerar spelet ändå.
+  function loadNames() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem("kalaha-names")); } catch { /* inget sparat */ }
+    return [0, 1].map((p) => cleanName(saved?.[p], p));
+  }
+
+  function setNames(chosen) {
+    chosen.forEach((name, p) => { names[p] = cleanName(name, p); });
+    try { localStorage.setItem("kalaha-names", JSON.stringify(names)); } catch { /* går inte att spara */ }
+  }
+
+  function showNames() {
+    document.querySelectorAll(".player strong, .bowl span").forEach((el) => {
+      el.textContent = names[el.parentElement.dataset.player];
+    });
+  }
+
+  // Annas, Lukas, Spelare 1:s
+  const whose = (name) => (/[sxz]$/i.test(name) ? name : /\p{L}$/u.test(name) ? name + "s" : name + ":s");
+
   const stenar = (n) => n + (n === 1 ? " sten" : " stenar");
 
   /* ---------- Brädet ---------- */
@@ -168,9 +198,9 @@
     const legal = busy ? [] : R.legalMoves(game);
     cells.forEach((cell, pit) => {
       const n = game.pits[pit];
-      const owner = NAMES[R.ownerOf(pit)];
+      const owner = names[R.ownerOf(pit)];
       if (R.isStore(pit)) {
-        cell.setAttribute("aria-label", `${owner}:s bo, ${stenar(n)}`);
+        cell.setAttribute("aria-label", `${whose(owner)} bo, ${stenar(n)}`);
         return;
       }
       const playable = legal.includes(pit);
@@ -204,6 +234,7 @@
     if (started) starter = 1 - starter; // turas om att börja
     started = false;
     game = R.createGame({ stones, starter, mode });
+    showNames();
     $("mode-name").textContent = MODE_NAMES[mode];
     $("banner").classList.remove("show");
     cells.forEach((c) => c.classList.remove("just-stolen", "relay"));
@@ -223,7 +254,7 @@
     );
     arrangeAll(true);
     updateTurn();
-    say(`Nytt spel, ${MODE_NAMES[mode]}. ${NAMES[starter]} börjar.`);
+    say(`Nytt spel, ${MODE_NAMES[mode]}. ${names[starter]} börjar.`);
   }
 
   async function performMove(pit) {
@@ -247,7 +278,7 @@
     if (game.over) showResult();
     else {
       const extra = result.events.some((e) => e.type === "extra");
-      say(extra ? `Extratur! ${NAMES[game.current]} spelar igen.` : `${NAMES[game.current]}:s tur.`);
+      say(extra ? `Extratur! ${names[game.current]} spelar igen.` : `${whose(names[game.current])} tur.`);
     }
   }
 
@@ -303,7 +334,7 @@
       await wait(200);
       from.forEach((pit) => cells[pit].classList.add("just-stolen"));
       showBanner("Stöld!", player);
-      say(`Stöld! ${NAMES[player]} tar ${stenar(count)}.`);
+      say(`Stöld! ${names[player]} tar ${stenar(count)}.`);
       await wait(750);
       from.forEach((pit) => cells[pit].classList.remove("just-stolen"));
       await moveToStore(from, store);
@@ -326,9 +357,9 @@
   function showResult() {
     const [a, b] = [game.pits[6], game.pits[13]];
     const draw = game.winner === "draw";
-    $("end-title").textContent = draw ? "Oavgjort!" : `${NAMES[game.winner]} vinner!`;
+    $("end-title").textContent = draw ? "Oavgjort!" : `${names[game.winner]} vinner!`;
     $("end-note").textContent = verdict(a, b);
-    $("end-score").setAttribute("aria-label", `${NAMES[0]}: ${stenar(a)}. ${NAMES[1]}: ${stenar(b)}.`);
+    $("end-score").setAttribute("aria-label", `${names[0]}: ${stenar(a)}. ${names[1]}: ${stenar(b)}.`);
     $("end-card").dataset.winner = game.winner;
     say(`Spelet är slut. ${$("end-title").textContent}`);
     document.querySelectorAll("dialog[open]").forEach((d) => d.close("cancel"));
@@ -432,12 +463,20 @@
     return image;
   }
 
+  const nameFields = [$("name-0"), $("name-1")];
+
+  function showStarter() {
+    const next = started ? 1 - starter : starter;
+    $("new-starter").textContent = `${cleanName(nameFields[next].value, next)} börjar.`;
+  }
+  nameFields.forEach((field) => field.addEventListener("input", showStarter));
+
   function askNewGame(first) {
     const inProgress = started && !game.over;
-    const next = started ? 1 - starter : starter;
     $("new-warning").hidden = !inProgress;
     $("new-cancel").hidden = first === true;
-    $("new-starter").textContent = `${NAMES[next]} börjar.`;
+    nameFields.forEach((field, p) => { field.value = names[p] === DEFAULT_NAMES[p] ? "" : names[p]; });
+    showStarter();
     const dialog = $("new-dialog");
     dialog.returnValue = "";
     dialog.showModal();
@@ -452,6 +491,7 @@
   $("new-dialog").addEventListener("close", (e) => {
     if (e.target.returnValue === "start") {
       const chosen = (name) => e.target.querySelector(`input[name=${name}]:checked`).value;
+      setNames(nameFields.map((field) => field.value));
       newGame({ stones: Number(chosen("stones")), mode: chosen("mode"), showCounts: $("show-counts").checked });
     }
   });

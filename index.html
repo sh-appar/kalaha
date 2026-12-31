@@ -32,6 +32,10 @@
     <form method="dialog">
       <h2 id="new-title">Nytt spel</h2>
       <p id="new-warning">Partiet ni spelar nu avslutas.</p>
+      <div class="names">
+        <label data-player="0">Spelare 1<input type="text" id="name-0" maxlength="14" placeholder="Skriv namn" autocomplete="off" spellcheck="false"></label>
+        <label data-player="1">Spelare 2<input type="text" id="name-1" maxlength="14" placeholder="Skriv namn" autocomplete="off" spellcheck="false"></label>
+      </div>
       <fieldset>
         <legend>Spelläge</legend>
         <label><input type="radio" name="mode" value="classic" checked><span><b class="name">Klassiskt</b> Korta drag som går att planera</span></label>
