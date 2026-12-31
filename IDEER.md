@@ -7,7 +7,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## Finlir
 Idéer som inte är beslutade än, med dem som troligen ger mest först.
-- **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp, och diskret i långa Lavin-drag. I Lavin hörs ett dovt muller som växer för varje nytt lavinmärke och tystnar när draget är slut (se Lavinmärken).
+- **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp. I Lavin hörs ett dovt muller som växer för varje nytt lavinmärke och tystnar när draget är slut (se Lavinmärken). Klicken från stenarna tonas ner medan mullret växer, så att det inte blir oväsen. Balansen provas ut och justeras när ljudet är byggt.
 - **Visa senaste draget.** En svag markering av gropen som spelades och var sista stenen hamnade.
 - **Tydligare turbyte.** Brädets kant får en svag glöd på den sida som ska spela.
 - **Mer tyngd i stölden.** Stenarna kommer en och en i snabb följd till boet medan siffran tickar upp.
