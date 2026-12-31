@@ -5,6 +5,15 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 - **Spelarnamn.** Två frivilliga namnfält i "Nytt spel", gult för Spelare 1 och blått för Spelare 2. Tomt fält ger "Spelare 1" eller "Spelare 2". Namnen används överallt i spelet, sparas i webbläsaren till nästa gång och får vara högst 14 tecken. Förslaget väntar på godkännande.
 
+## Finlir
+Idéer som inte är beslutade än, med dem som troligen ger mest först.
+- **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp, och diskret i långa Lavin-drag.
+- **Visa senaste draget.** En svag markering av gropen som spelades och var sista stenen hamnade.
+- **Tydligare turbyte.** Brädets kant får en svag glöd på den sida som ska spela.
+- **Mer tyngd i stölden.** Stenarna kommer en och en i snabb följd till boet medan siffran tickar upp.
+- **Stenar som ser slumpade ut.** Små skillnader i läge och storlek, men de ska fortfarande gå att räkna.
+- **Ställning över flera partier.** Till exempel "Anna 3 – 2 Erik" i vinstrutan. Passar att bygga ihop med spelarnamnen.
+
 ## Senare
 - **Version 2: spela på två enheter.** Spela mot någon på en annan enhet via en länk.
 
