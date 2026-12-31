@@ -8,10 +8,6 @@ Inget just nu.
 ## Finlir
 Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp. I Lavin och Kaos hörs ett dovt muller som växer för varje nytt dragmärke och tystnar när draget är slut (se Dragmärken). Klicken från stenarna tonas ner medan mullret växer, så att det inte blir oväsen. Balansen provas ut och justeras när ljudet är byggt.
-- **Visa senaste draget.** En svag markering av gropen som spelades och var sista stenen hamnade.
-- **Tydligare turbyte.** Brädets kant får en svag glöd på den sida som ska spela.
-- **Mer tyngd i stölden.** Stenarna kommer en och en i snabb följd till boet medan siffran tickar upp.
-- **Stenar som ser slumpade ut.** Små skillnader i läge och storlek, men de ska fortfarande gå att räkna.
 - **Ställning och ledartabell.** Kräver spelarnamnen, och att man kan välja bland tidigare namn så att samma person inte hamnar i tabellen två gånger. Partier mot datorn räknas inte. Allt sparas bara i webbläsaren på den datorn; en gemensam tabell för flera enheter hör ihop med version 2. Byggs i två steg:
   - **Ställning i vinstrutan.** Till exempel "Anna 3 – 2 Erik".
   - **Ledartabell.** Namn, vinster och spelade partier, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
@@ -46,6 +42,10 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - Prova på riktig mobil, i Safari och i Firefox.
 
 ## Klart
+- Senaste draget markeras: streckad ring där det började, hel ring där sista stenen hamnade.
+- Tydligare turbyte: brädets kant glöder på den sida som ska spela.
+- Mer tyngd i stölden: stenarna flyger en och en till boet medan siffran tickar upp. Gäller även när kvarvarande stenar samlas in i slutet.
+- Stenarna ligger lite slumpvis och varierar något i storlek.
 - Spelarnamn: två frivilliga namnfält i "Nytt spel". Namnen används överallt och sparas i webbläsaren till nästa gång.
 - Ny vinstruta med vinnarens färg, uppräknad poäng och regn av glaskulor.
 - Två spellägen: Klassiskt och Lavin.

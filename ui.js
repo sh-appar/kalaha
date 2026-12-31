@@ -133,7 +133,7 @@
   }
 
   function place(stone, x, y, scale) {
-    stone.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale})`;
+    stone.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(scale * stone.size).toFixed(3)})`;
   }
 
   // Platser för n stenar i en grop, mätt i gropens bredd. Upp till 19 stenar
@@ -155,12 +155,37 @@
     })];
   }
 
-  function arrange(pit) {
+  // Knuffar platserna lite slumpvis så att högen inte ser uppritad ut, och
+  // skiljer sedan stenarna åt igen så att de går att räkna.
+  function scattered(pile) {
+    const n = pile.length;
+    const amount = n <= 5 ? 0.075 : n <= 10 ? 0.045 : n <= 15 ? 0.015 : 0;
+    const points = spots(n).slice(0, n).map(([x, y], i) => [x + pile[i].nudge[0] * amount, y + pile[i].nudge[1] * amount]);
+    if (n > 15) return points;
+    for (let round = 0; round < 30; round++) {
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < i; j++) {
+          const [a, b] = [points[i], points[j]];
+          const apart = Math.hypot(a[0] - b[0], a[1] - b[1]) || 0.001;
+          const push = ((pile[i].size + pile[j].size) * 0.1 - apart) / 2;
+          if (push <= 0) continue;
+          const [dx, dy] = [((a[0] - b[0]) / apart) * push, ((a[1] - b[1]) / apart) * push];
+          a[0] += dx; a[1] += dy;
+          b[0] -= dx; b[1] -= dy;
+        }
+        const out = Math.hypot(...points[i]) / 0.39; // håll stenen innanför gropens kant
+        if (out > 1) points[i] = points[i].map((v) => v / out);
+      }
+    }
+    return points;
+  }
+
+  function arrange(pit, count = piles[pit].length) {
     const box = wellBox(pit);
     const pile = piles[pit];
     if (!R.isStore(pit)) {
       const [cos, sin] = [Math.cos(pit * 1.7), Math.sin(pit * 1.7)]; // olika vridning per grop
-      spots(pile.length).forEach(([x, y], i) => {
+      scattered(pile).forEach(([x, y], i) => {
         if (pile[i]) place(pile[i], box.x + (x * cos - y * sin) * box.w, box.y + (x * sin + y * cos) * box.w, 1);
       });
     }
@@ -171,7 +196,7 @@
       const angle = i * 2.39996 + pit;
       place(stone, box.x + Math.cos(angle) * r * box.w * 0.36, box.y + Math.sin(angle) * r * box.h * 0.38, 1);
     });
-    cells[pit].querySelector(".count").textContent = pile.length;
+    cells[pit].querySelector(".count").textContent = count;
   }
 
   function arrangeAll(instant) {
@@ -208,10 +233,19 @@
       cell.setAttribute("aria-disabled", String(!playable));
       cell.setAttribute("aria-label", `${owner}, grop ${(pit % 7) + 1}, ${stenar(n)}`);
     });
+    board.dataset.turn = game.over ? "" : game.current; // brädets kant glöder på den sidan
     document.querySelectorAll(".player").forEach((el) => {
       const active = !game.over && Number(el.dataset.player) === game.current;
       el.classList.toggle("active", active);
       el.querySelector(".turn").textContent = active ? "Din tur" : "";
+    });
+  }
+
+  // Markerar gropen som spelades och var sista stenen hamnade.
+  function markLastMove(from, to) {
+    cells.forEach((cell, pit) => {
+      cell.classList.toggle("last-from", pit === from);
+      cell.classList.toggle("last-to", pit === to);
     });
   }
 
@@ -238,6 +272,7 @@
     $("mode-name").textContent = MODE_NAMES[mode];
     $("banner").classList.remove("show");
     cells.forEach((c) => c.classList.remove("just-stolen", "relay"));
+    markLastMove();
     board.classList.toggle("show-counts", showCounts);
     layer.replaceChildren();
     layer.style.removeProperty("--move");
@@ -246,6 +281,10 @@
       Array.from({ length: count }, () => {
         const stone = document.createElement("div");
         stone.className = "stone";
+        stone.size = 0.9 + Math.random() * 0.12;
+        const turn = Math.random() * Math.PI * 2;
+        const far = Math.sqrt(Math.random());
+        stone.nudge = [Math.cos(turn) * far, Math.sin(turn) * far];
         stone.style.setProperty("--glass", GLASS[(n * 5 + Math.floor(n / 6)) % GLASS.length]);
         n++;
         layer.append(stone);
@@ -264,6 +303,7 @@
     started = true;
     sown = 0;
     due = 0;
+    markLastMove();
     setTopSpeed(result.events);
     updateTurn();
     try {
@@ -274,6 +314,7 @@
     }
     game = result.state;
     busy = false;
+    markLastMove(pit, result.events.filter((e) => e.type === "sow").pop().pit);
     updateTurn();
     if (game.over) showResult();
     else {
@@ -287,16 +328,30 @@
 
   const setPace = (ms) => layer.style.setProperty("--move", `${Math.round(ms)}ms`);
 
+  // Stenarna flyger en och en till boet och räknas när de landar.
+  // Är de många går det fortare, så att det aldrig tar mycket mer än en sekund.
   async function moveToStore(from, store) {
+    const mine = round;
+    const flight = 420;
+    const total = from.reduce((sum, pit) => sum + piles[pit].length, 0);
+    const gap = Math.min(120, 1100 / total);
+    let landed = piles[store].length;
+    setPace(flight);
     for (const pit of from) {
-      const stones = piles[pit];
-      piles[pit] = [];
-      arrange(pit);
-      piles[store].push(...stones);
+      while (piles[pit].length) {
+        const stone = piles[pit].pop();
+        cells[pit].querySelector(".count").textContent = piles[pit].length;
+        piles[store].push(stone);
+        stone.classList.add("held");
+        arrange(store, landed);
+        setTimeout(() => {
+          stone.classList.remove("held");
+          if (mine === round) cells[store].querySelector(".count").textContent = ++landed;
+        }, flight);
+        await wait(gap);
+      }
     }
-    setPace(600);
-    arrange(store);
-    await wait(650);
+    await wait(flight + 130);
     layer.style.removeProperty("--move");
   }
 
