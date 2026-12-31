@@ -3,7 +3,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const R = require("../rules.js");
 
-const at = (pits, current = 0) => ({ stones: 4, pits, current, over: false, winner: null });
+// Testerna nedan gäller Lavin om inget annat anges.
+const at = (pits, current = 0, mode = "avalanche") => ({ mode, stones: 4, pits, current, over: false, winner: null });
 const types = (r) => r.events.map((e) => e.type);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
@@ -11,6 +12,26 @@ test("startläge med 4 och 6 stenar", () => {
   assert.deepEqual(R.createGame({ stones: 4 }).pits, [4,4,4,4,4,4,0,4,4,4,4,4,4,0]);
   assert.deepEqual(R.createGame({ stones: 6 }).pits, [6,6,6,6,6,6,0,6,6,6,6,6,6,0]);
   assert.throws(() => R.createGame({ stones: 5 }));
+  assert.throws(() => R.createGame({ mode: "okänt" }));
+  assert.equal(R.createGame().mode, "classic");
+});
+
+test("Klassiskt: turen är slut i en grop med stenar, på båda sidor", () => {
+  const a = R.play(R.createGame(), 0);
+  assert.deepEqual(a.state.pits, [0,5,5,5,5,4,0,4,4,4,4,4,4,0]);
+  assert.equal(a.state.current, 1);
+  const b = R.play(R.createGame(), 5);
+  assert.deepEqual(b.state.pits, [4,4,4,4,4,0,1,5,5,5,4,4,4,0]);
+  assert.equal(b.state.current, 1);
+  assert.equal(b.state.mode, "classic");
+});
+
+test("Klassiskt: extratur, stöld och slutregel gäller även här", () => {
+  assert.equal(R.play(R.createGame(), 2).state.current, 0);
+  const steal = R.play(at([1,0,0,0,0,3,0,2,0,0,0,5,0,0], 0, "classic"), 0);
+  assert.deepEqual(steal.state.pits, [0,0,0,0,0,3,6,2,0,0,0,0,0,0]);
+  const end = R.play(at([0,0,0,0,0,1,20,3,0,2,0,0,0,22], 0, "classic"), 5);
+  assert.deepEqual([end.state.pits[6], end.state.pits[13], end.state.winner], [26, 22, 0]);
 });
 
 test("sista stenen i en tom grop: turen går över", () => {
@@ -122,7 +143,7 @@ test("20 000 slumpade partier: inga stenar försvinner och alla tar slut", () =>
   const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   for (let n = 0; n < 20000; n++) {
     const stones = n % 2 ? 4 : 6;
-    let s = R.createGame({ stones, starter: (n >> 1) % 2 });
+    let s = R.createGame({ stones, starter: (n >> 1) % 2, mode: R.MODES[(n >> 2) % 2] });
     let moves = 0;
     while (!s.over) {
       const legal = R.legalMoves(s);

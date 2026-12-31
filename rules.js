@@ -18,16 +18,21 @@
 
   const STORES = [6, 13];
   const STONE_OPTIONS = [4, 6];
+  // classic (Klassiskt): turen är slut när sista stenen hamnar i en grop med stenar.
+  // avalanche (Lavin): då tas stenarna där upp och draget fortsätter.
+  const MODES = ["classic", "avalanche"];
 
   const pitsOf = (player) => [0, 1, 2, 3, 4, 5].map((i) => i + player * 7);
   const isStore = (pit) => pit === 6 || pit === 13;
   const ownerOf = (pit) => (pit <= 6 ? 0 : 1);
   const oppositeOf = (pit) => 12 - pit;
 
-  function createGame({ stones = 4, starter = 0 } = {}) {
+  function createGame({ stones = 4, starter = 0, mode = "classic" } = {}) {
+    if (!MODES.includes(mode)) throw new Error("Ogiltigt läge: " + mode);
     if (!STONE_OPTIONS.includes(stones)) throw new Error("Ogiltigt antal stenar: " + stones);
     if (starter !== 0 && starter !== 1) throw new Error("Ogiltig startspelare: " + starter);
     return {
+      mode,
       stones,
       pits: Array.from({ length: 14 }, (_, i) => (isStore(i) ? 0 : stones)),
       current: starter,
@@ -49,8 +54,8 @@
     const events = [];
 
     // Plocka upp och dela ut motsols, men hoppa över motståndarens bo.
-    // Hamnar sista stenen i en grop med stenar (på valfri sida) fortsätter
-    // draget därifrån. Varje varv lämnar en sten i boet, så kedjan tar alltid slut.
+    // I Lavin fortsätter draget från gropen där sista stenen hamnar, på valfri
+    // sida, om det redan låg stenar där. Varje varv lämnar en sten i boet, så kedjan tar alltid slut.
     let from = pit;
     let at;
     for (;;) {
@@ -65,7 +70,7 @@
         hand--;
         events.push({ type: "sow", pit: at });
       }
-      if (isStore(at) || pits[at] === 1) break;
+      if (state.mode !== "avalanche" || isStore(at) || pits[at] === 1) break;
       from = at;
     }
 
@@ -105,5 +110,5 @@
     return { state: { ...state, pits, current: extra ? player : 1 - player }, events };
   }
 
-  return { STORES, STONE_OPTIONS, createGame, legalMoves, play, pitsOf, isStore, ownerOf, oppositeOf };
+  return { STORES, STONE_OPTIONS, MODES, createGame, legalMoves, play, pitsOf, isStore, ownerOf, oppositeOf };
 });

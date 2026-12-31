@@ -12,7 +12,10 @@ Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 - Använd vanliga `<script>`-filer, inte moduler, annars slutar dubbelklick att fungera.
 
 ## Spelregler som användaren har bestämt
-- Sista stenen i en grop med stenar, på valfri sida: ta upp allt och fortsätt dela ut.
+- Två lägen. Skillnaden är vad som händer när sista stenen hamnar i en grop med stenar, på valfri sida:
+  - Klassiskt (förvalt, `classic`): turen är slut. Följer svenska regelhäften (Lekolar, Akademibokhandeln).
+  - Lavin (`avalanche`): ta upp allt och fortsätt dela ut.
+- Resten är lika i båda lägena:
 - Sista stenen i eget bo: extratur från valfri egen grop.
 - Sista stenen i en tom grop: turen är slut. På egen sida med stenar mittemot blir det först stöld.
 - Spelet slutar när en sida är tom. Den som har tom sida får motståndarens kvarvarande stenar, oavsett vem som gjorde sista draget.

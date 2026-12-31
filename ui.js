@@ -9,13 +9,28 @@
   const R = window.KalahaRules;
   const $ = (id) => document.getElementById(id);
   const NAMES = ["Spelare 1", "Spelare 2"];
+  const MODE_NAMES = { classic: "Klassiskt", avalanche: "Lavin" };
   const GLASS = ["#c5304a", "#e0912a", "#2c9a69", "#3b6fd4", "#8c57c4", "#dcd8cc"];
 
-  // Tempo: millisekunder per sten. Långa drag går gradvis fortare.
-  const STEP = 290;
-  function stepTime(sown) {
-    const fastest = sown > 90 ? 50 : 85;
-    return Math.max(fastest, STEP * Math.pow(0.95, Math.max(0, sown - 8)));
+  // Tempo. De första stenarna går i lugn takt, sedan går det gradvis fortare.
+  // Blir draget ändå längre än MAX_MOVE höjs toppfarten tills det ryms.
+  const STEP = 290; // millisekunder per sten
+  const MAX_MOVE = 15000;
+  let fastest = 85; // kortaste tid per sten i det här draget
+  const stepTime = (sown) => Math.max(fastest, STEP * Math.pow(0.94, Math.max(0, sown - 8)));
+  const relayTime = (step) => Math.max(fastest * 2.35, step * 1.4);
+
+  function setTopSpeed(events) {
+    const total = () => {
+      let n = 0;
+      return events.reduce((sum, e) => {
+        if (e.type === "sow") return sum + stepTime(n++);
+        if (e.type === "pickup") return sum + stepTime(n) + (e.relay ? relayTime(stepTime(n)) : 0);
+        return sum;
+      }, 0);
+    };
+    fastest = 85;
+    while (fastest > 15 && total() > MAX_MOVE) fastest -= 5;
   }
 
   const board = $("board");
@@ -31,10 +46,15 @@
 
   // Väntar, men avbryter hela draget om ett nytt spel har startats under tiden.
   const CANCELLED = Symbol("avbrutet");
+  // Räknar från när förra väntan skulle ha tagit slut, så att små
+  // förseningar inte läggs ihop under långa drag.
+  let due = 0;
   function wait(ms) {
     const mine = round;
+    const now = performance.now();
+    due = Math.max(due, now - 100) + ms;
     return new Promise((done, cancel) =>
-      setTimeout(() => (mine === round ? done() : cancel(CANCELLED)), ms)
+      setTimeout(() => (mine === round ? done() : cancel(CANCELLED)), Math.max(0, due - now))
     );
   }
   const stenar = (n) => n + (n === 1 ? " sten" : " stenar");
@@ -178,12 +198,13 @@
 
   /* ---------- Spelets gång ---------- */
 
-  function newGame(stones, showCounts = false) {
+  function newGame({ stones = 4, mode = "classic", showCounts = false } = {}) {
     round++;
     busy = false;
     if (started) starter = 1 - starter; // turas om att börja
     started = false;
-    game = R.createGame({ stones, starter });
+    game = R.createGame({ stones, starter, mode });
+    $("mode-name").textContent = MODE_NAMES[mode];
     $("banner").classList.remove("show");
     cells.forEach((c) => c.classList.remove("just-stolen", "relay"));
     board.classList.toggle("show-counts", showCounts);
@@ -202,7 +223,7 @@
     );
     arrangeAll(true);
     updateTurn();
-    say(`Nytt spel. ${NAMES[starter]} börjar.`);
+    say(`Nytt spel, ${MODE_NAMES[mode]}. ${NAMES[starter]} börjar.`);
   }
 
   async function performMove(pit) {
@@ -211,6 +232,8 @@
     busy = true;
     started = true;
     sown = 0;
+    due = 0;
+    setTopSpeed(result.events);
     updateTurn();
     try {
       for (const event of result.events) await animate[event.type](event);
@@ -254,7 +277,7 @@
         // Draget fortsätter: visa varifrån innan stenarna plockas upp.
         cells[pit].style.setProperty("--turn", `var(--p${player})`);
         cells[pit].classList.add("relay");
-        await wait(Math.max(200, step * 1.4));
+        await wait(relayTime(step));
       }
       hand = piles[pit];
       piles[pit] = [];
@@ -331,7 +354,8 @@
   });
   $("new-dialog").addEventListener("close", (e) => {
     if (e.target.returnValue === "start") {
-      newGame(Number(e.target.querySelector("input[name=stones]:checked").value), $("show-counts").checked);
+      const chosen = (name) => e.target.querySelector(`input[name=${name}]:checked`).value;
+      newGame({ stones: Number(chosen("stones")), mode: chosen("mode"), showCounts: $("show-counts").checked });
     }
   });
   $("end-dialog").addEventListener("close", (e) => {
@@ -341,7 +365,7 @@
   /* ---------- Start ---------- */
 
   buildBoard();
-  newGame(4);
+  newGame();
   // Enter i formuläret ska starta spelet, inte avbryta.
   $("new-dialog").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.matches("input")) {
