@@ -1,4 +1,4 @@
-# Kalaha
+# kalaha
 
 Projekt för brädspelet Kalaha. Inget är byggt ännu, och inriktningen är inte bestämd.
 
