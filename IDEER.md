@@ -16,10 +16,10 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
   - **Ställning i vinstrutan.** Till exempel "Anna 3 – 2 Erik".
   - **Ledartabell.** Namn, vinster och spelade partier, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
 - **Dragmärken.** I Lavin och Kaos: märken med roliga, barnvänliga namn när samma drag fortsätter flera gånger, som "killstreaks" i actionspel. Varje ny upptagen hög räknas, men inte extraturer. Namnen följer temat (se Teman med egen bakgrund), men gränserna är desamma i alla teman. Märket växer under dragets gång, täcker inte groparna och gör inte draget längre. Varje nytt märke höjer mullret ett steg (se Ljud), men märkena ska fungera även med ljudet av. Längsta draget visas i vinstrutan som en siffra, så att det går att jämföra mellan teman. Gränserna är gissningar: låt datorn spela några tusen partier först och se hur vanliga långa drag är. Namn vid 2, 3, 4, 6, 8 och 10 eller fler fortsättningar:
-  - **Bergstopp och Trä.** Snöboll, Snöyra, Snöstorm, Lavin, Megalavin, Yetin vaknar (alternativ: Bergakungen vaknar, Frostjätten vaknar).
+  - **Bergstopp och Trä.** Snöboll, Snöyra, Snöstorm, Lavin, Megalavin, Yetin vaknar.
   - **Forna Egypten.** Sandkorn, Sandvirvel, Ökenvind, Sandstorm, Faraos vrede, Mumien vaknar.
   - **Djungel.** Lövprassel, Apbus, Lianrace, Papegojfest, Gorillavrål, Djungelkungen vaknar.
-  - **Rymden.** Stjärnfall, Raketstart, Ljusfart, Meteorregn, Supernova, Svarta hålet vaknar (alternativ: Stjärnätaren vaknar, Marsianerna vaknar).
+  - **Rymden.** Stjärnfall, Raketstart, Ljusfart, Meteorregn, Supernova, Svarta hålet vaknar.
   - **Havsbotten.** Bubbla, Fiskstim, Strömvirvel, Valplask, Jättevåg, Kraken vaknar.
 
 ## Senare
