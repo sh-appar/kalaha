@@ -37,7 +37,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - **Version 2: spela på två enheter.** Spela mot någon på en annan enhet via en länk.
 
 ## Att kontrollera
-- Känns de långa dragen i Lavin lagom långa? De ska ta högst cirka 15 sekunder.
+- Känns de långa dragen i Lavin lagom långa? Tempot är sänkt så att man hinner följa med, och dragen tar nu högst cirka 25 sekunder.
 - Är kulregnet i vinstrutan lagom mycket och lagom långt?
 - Prova på riktig mobil, i Safari och i Firefox.
 

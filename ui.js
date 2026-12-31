@@ -16,10 +16,11 @@
   // Tempo. De första stenarna går i lugn takt, sedan går det gradvis fortare.
   // Blir draget ändå längre än MAX_MOVE höjs toppfarten tills det ryms.
   const STEP = 290; // millisekunder per sten
-  const MAX_MOVE = 15000;
-  let fastest = 85; // kortaste tid per sten i det här draget
-  const stepTime = (sown) => Math.max(fastest, STEP * Math.pow(0.94, Math.max(0, sown - 8)));
-  const relayTime = (step) => Math.max(fastest * 2.35, step * 1.4);
+  const TOP_SPEED = 140; // så fort får det gå i vanliga fall, annars hinner man inte följa med
+  const MAX_MOVE = 25000;
+  let fastest = TOP_SPEED; // kortaste tid per sten i det här draget
+  const stepTime = (sown) => Math.max(fastest, STEP * Math.pow(0.96, Math.max(0, sown - 12)));
+  const relayTime = (step) => Math.max(fastest * 3, step * 1.4);
 
   function setTopSpeed(events) {
     const total = () => {
@@ -30,7 +31,7 @@
         return sum;
       }, 0);
     };
-    fastest = 85;
+    fastest = TOP_SPEED;
     while (fastest > 15 && total() > MAX_MOVE) fastest -= 5;
   }
 
