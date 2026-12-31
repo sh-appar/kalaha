@@ -10,7 +10,13 @@
   const $ = (id) => document.getElementById(id);
   const NAMES = ["Spelare 1", "Spelare 2"];
   const GLASS = ["#c5304a", "#e0912a", "#2c9a69", "#3b6fd4", "#8c57c4", "#dcd8cc"];
-  const STEP = 290; // millisekunder per sten som delas ut
+
+  // Tempo: millisekunder per sten. Långa drag går gradvis fortare.
+  const STEP = 290;
+  function stepTime(sown) {
+    const fastest = sown > 90 ? 50 : 85;
+    return Math.max(fastest, STEP * Math.pow(0.95, Math.max(0, sown - 8)));
+  }
 
   const board = $("board");
   const layer = $("stones");
@@ -80,15 +86,40 @@
     stone.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale})`;
   }
 
-  // Sprider stenarna i en spiral, tätare ju fler de är.
+  // Platser för n stenar i en grop, mätt i gropens bredd. Upp till 19 stenar
+  // ligger bredvid varandra så att de går att räkna, resten hamnar ovanpå.
+  function spots(n) {
+    const ring = (count, r, turn = 0) =>
+      Array.from({ length: count }, (_, i) => {
+        const a = turn + (i / count) * Math.PI * 2;
+        return [Math.cos(a) * r, Math.sin(a) * r];
+      });
+    if (n <= 1) return [[0, 0]];
+    if (n <= 5) return ring(n, [0, 0, 0.13, 0.15, 0.17, 0.2][n]);
+    if (n <= 10) return [[0, 0], ...ring(n - 1, Math.max(0.23, 0.105 / Math.sin(Math.PI / (n - 1))))];
+    if (n <= 15) return [...ring(3, 0.13), ...ring(n - 3, 0.385, 0.3)];
+    if (n <= 19) return [[0, 0], ...ring(6, 0.195), ...ring(n - 7, 0.385, 0.26)];
+    return [...spots(19), ...Array.from({ length: n - 19 }, (_, i) => {
+      const r = 0.3 * Math.sqrt((i + 0.5) / Math.max(n - 19, 8));
+      return [Math.cos(i * 2.39996) * r, Math.sin(i * 2.39996) * r];
+    })];
+  }
+
   function arrange(pit) {
     const box = wellBox(pit);
     const pile = piles[pit];
-    const spread = Math.max(pile.length, R.isStore(pit) ? 26 : 6);
-    pile.forEach((stone, i) => {
+    if (!R.isStore(pit)) {
+      const [cos, sin] = [Math.cos(pit * 1.7), Math.sin(pit * 1.7)]; // olika vridning per grop
+      spots(pile.length).forEach(([x, y], i) => {
+        if (pile[i]) place(pile[i], box.x + (x * cos - y * sin) * box.w, box.y + (x * sin + y * cos) * box.w, 1);
+      });
+    }
+    // I bona sprids stenarna i en spiral, tätare ju fler de är.
+    const spread = Math.max(pile.length, 26);
+    if (R.isStore(pit)) pile.forEach((stone, i) => {
       const r = Math.sqrt((i + 0.35) / spread);
       const angle = i * 2.39996 + pit;
-      place(stone, box.x + Math.cos(angle) * r * box.w * 0.34, box.y + Math.sin(angle) * r * box.h * 0.36, 1);
+      place(stone, box.x + Math.cos(angle) * r * box.w * 0.36, box.y + Math.sin(angle) * r * box.h * 0.38, 1);
     });
     cells[pit].querySelector(".count").textContent = pile.length;
   }
@@ -147,14 +178,15 @@
 
   /* ---------- Spelets gång ---------- */
 
-  function newGame(stones) {
+  function newGame(stones, showCounts = false) {
     round++;
     busy = false;
     if (started) starter = 1 - starter; // turas om att börja
     started = false;
     game = R.createGame({ stones, starter });
     $("banner").classList.remove("show");
-    cells.forEach((c) => c.classList.remove("just-stolen"));
+    cells.forEach((c) => c.classList.remove("just-stolen", "relay"));
+    board.classList.toggle("show-counts", showCounts);
     layer.replaceChildren();
     layer.style.removeProperty("--move");
     let n = 0;
@@ -178,6 +210,7 @@
     const result = R.play(game, pit);
     busy = true;
     started = true;
+    sown = 0;
     updateTurn();
     try {
       for (const event of result.events) await animate[event.type](event);
@@ -196,6 +229,9 @@
   }
 
   let hand = [];
+  let sown = 0; // antal stenar som delats ut i det här draget
+
+  const setPace = (ms) => layer.style.setProperty("--move", `${Math.round(ms)}ms`);
 
   async function moveToStore(from, store) {
     for (const pit of from) {
@@ -204,30 +240,41 @@
       arrange(pit);
       piles[store].push(...stones);
     }
-    layer.style.setProperty("--move", "600ms");
+    setPace(600);
     arrange(store);
     await wait(650);
     layer.style.removeProperty("--move");
   }
 
   const animate = {
-    async pickup({ pit }) {
+    async pickup({ pit, player, relay }) {
+      const step = stepTime(sown);
+      setPace(step * 0.8);
+      if (relay) {
+        // Draget fortsätter: visa varifrån innan stenarna plockas upp.
+        cells[pit].style.setProperty("--turn", `var(--p${player})`);
+        cells[pit].classList.add("relay");
+        await wait(Math.max(200, step * 1.4));
+      }
       hand = piles[pit];
       piles[pit] = [];
       arrange(pit);
       hand.forEach((s) => s.classList.add("held"));
       hold(hand, pit);
-      await wait(STEP);
+      await wait(step);
+      cells[pit].classList.remove("relay");
     },
     async sow({ pit }) {
+      const step = stepTime(sown++);
+      setPace(step * 0.8);
       hold(hand, pit);
-      await wait(STEP * 0.6);
+      await wait(step * 0.6);
       const stone = hand.shift();
       if (!stone) return;
       stone.classList.remove("held");
       piles[pit].push(stone);
       arrange(pit);
-      await wait(STEP * 0.4);
+      await wait(step * 0.4);
     },
     async steal({ player, from, store, count }) {
       await wait(200);
@@ -278,10 +325,13 @@
   }
 
   $("open-new").addEventListener("click", () => askNewGame());
-  $("open-rules").addEventListener("click", () => $("rules-dialog").showModal());
+  $("open-rules").addEventListener("click", () => {
+    $("rules-dialog").showModal();
+    $("rules-dialog").scrollTop = 0; // börja uppifrån även när rutan är längre än skärmen
+  });
   $("new-dialog").addEventListener("close", (e) => {
     if (e.target.returnValue === "start") {
-      newGame(Number(e.target.querySelector("input:checked").value));
+      newGame(Number(e.target.querySelector("input[name=stones]:checked").value), $("show-counts").checked);
     }
   });
   $("end-dialog").addEventListener("close", (e) => {
@@ -294,7 +344,7 @@
   newGame(4);
   // Enter i formuläret ska starta spelet, inte avbryta.
   $("new-dialog").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target.name === "stones") {
+    if (e.key === "Enter" && e.target.matches("input")) {
       e.preventDefault();
       $("new-dialog").close("start");
     }

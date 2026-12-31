@@ -49,16 +49,24 @@
     const events = [];
 
     // Plocka upp och dela ut motsols, men hoppa över motståndarens bo.
-    let hand = pits[pit];
-    pits[pit] = 0;
-    events.push({ type: "pickup", pit, count: hand });
-    let at = pit;
-    while (hand > 0) {
-      at = (at + 1) % 14;
-      if (at === STORES[1 - player]) continue;
-      pits[at]++;
-      hand--;
-      events.push({ type: "sow", pit: at });
+    // Hamnar sista stenen i en grop med stenar (på valfri sida) fortsätter
+    // draget därifrån. Varje varv lämnar en sten i boet, så kedjan tar alltid slut.
+    let from = pit;
+    let at;
+    for (;;) {
+      let hand = pits[from];
+      pits[from] = 0;
+      events.push({ type: "pickup", pit: from, count: hand, player, relay: events.length > 0 });
+      at = from;
+      while (hand > 0) {
+        at = (at + 1) % 14;
+        if (at === STORES[1 - player]) continue;
+        pits[at]++;
+        hand--;
+        events.push({ type: "sow", pit: at });
+      }
+      if (isStore(at) || pits[at] === 1) break;
+      from = at;
     }
 
     // Stöld: sista stenen i en egen, nyss tom grop med stenar mittemot.
@@ -71,7 +79,7 @@
       events.push({ type: "steal", player, from: [at, opposite], store, count });
     }
 
-    // Spelslut går före extratur.
+    // Spelslut kontrolleras när hela draget är klart, och går före extratur.
     const sideEmpty = (p) => pitsOf(p).every((i) => pits[i] === 0);
     if (sideEmpty(0) || sideEmpty(1)) {
       for (const p of [0, 1]) {

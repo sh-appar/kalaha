@@ -13,16 +13,43 @@ test("startläge med 4 och 6 stenar", () => {
   assert.throws(() => R.createGame({ stones: 5 }));
 });
 
-test("vanligt drag delar ut motsols och turen går över", () => {
-  const start = R.createGame();
-  const r = R.play(start, 0);
-  assert.deepEqual(r.state.pits, [0,5,5,5,5,4,0,4,4,4,4,4,4,0]);
+test("sista stenen i en tom grop: turen går över", () => {
+  const start = at([0,2,0,0,1,1,0,1,1,0,0,1,1,0]); // tomt mittemot grop 3
+  const r = R.play(start, 1);
+  assert.deepEqual(r.state.pits, [0,0,1,1,1,1,0,1,1,0,0,1,1,0]);
   assert.equal(r.state.current, 1);
-  assert.equal(start.pits[0], 4, "det gamla läget är orört");
+  assert.equal(start.pits[1], 2, "det gamla läget är orört");
 });
 
-test("stenar läggs i eget bo och vidare på motståndarens sida", () => {
-  assert.deepEqual(R.play(R.createGame(), 5).state.pits, [4,4,4,4,4,0,1,5,5,5,4,4,4,0]);
+test("sista stenen i en egen grop med stenar: draget fortsätter därifrån", () => {
+  // Användarens exempel: 3 stenar delas ut, den sista hamnar hos 4, alla 5 tas upp.
+  const r = R.play(at([3,0,0,4,0,0,0,1,0,0,1,1,1,0]), 0);
+  assert.deepEqual(r.events.filter((e) => e.type === "pickup").map((e) => [e.pit, e.count, e.relay]),
+    [[0,3,false],[3,5,true]]);
+  assert.deepEqual(r.state.pits, [0,1,1,0,1,1,1,2,1,0,1,1,1,0]);
+  assert.equal(r.state.current, 1);
+});
+
+test("draget fortsätter även från motståndarens grop, för båda spelarna", () => {
+  const a = R.play(at([1,0,0,0,0,2,0,2,0,0,0,1,1,0]), 5);
+  assert.deepEqual(a.state.pits, [1,0,0,0,0,0,1,0,1,1,1,1,1,0]);
+  assert.equal(a.state.current, 1);
+  const b = R.play(at([2,0,0,0,1,1,0,1,0,0,0,0,2,0], 1), 12);
+  assert.deepEqual(b.state.pits, [0,1,1,1,1,1,0,1,0,0,0,0,0,1]);
+  assert.equal(b.state.current, 0);
+});
+
+test("en kedja kan sluta i boet och ge extratur", () => {
+  const r = R.play(at([0,0,1,2,0,0,0,1,1,1,1,1,1,0]), 2);
+  assert.deepEqual(r.state.pits, [0,0,0,0,1,1,1,1,1,1,1,1,1,0]);
+  assert.equal(r.state.current, 0);
+  assert.ok(types(r).includes("extra"));
+});
+
+test("en kedja kan sluta med stöld", () => {
+  const r = R.play(at([1,1,0,0,0,1,0,1,0,4,0,0,0,0]), 0);
+  assert.deepEqual(r.state.pits, [0,0,1,0,0,1,5,1,0,0,0,0,0,0]);
+  assert.equal(r.state.current, 1);
 });
 
 test("extratur i eget bo, för båda spelarna", () => {
@@ -35,12 +62,10 @@ test("extratur i eget bo, för båda spelarna", () => {
 });
 
 test("motståndarens bo hoppas över, för båda spelarna", () => {
-  assert.deepEqual(R.play(at([1,0,0,0,0,8,0,1,1,1,1,1,1,0]), 5).state.pits,
-    [2,0,0,0,0,0,1,2,2,2,2,2,2,0]);
-  const b = R.play(at([1,1,1,1,1,1,0,1,0,0,0,0,8,0], 1), 12);
-  assert.equal(b.state.pits[6], 0);
-  assert.equal(b.state.pits[13], 1);
-  assert.equal(b.state.pits[7], 2);
+  const a = R.play(at([0,0,0,0,1,8,0,1,1,1,1,1,1,0]), 5);
+  assert.deepEqual(a.state.pits, [0,0,0,0,1,0,1+3,2,2,2,2,2,0,0]);
+  const b = R.play(at([1,1,1,1,1,1,0,0,0,0,0,1,8,0], 1), 12);
+  assert.deepEqual(b.state.pits, [2,2,2,2,2,0,0,0,0,0,0,1,0,1+3]);
 });
 
 test("stöld tar egen sten och alla mittemot, för båda spelarna", () => {
@@ -57,9 +82,10 @@ test("ingen stöld när gropen mittemot är tom", () => {
   assert.equal(r.state.current, 1);
 });
 
-test("ingen stöld i en egen grop som inte var tom, eller på motståndarens sida", () => {
-  assert.ok(!types(R.play(at([1,1,0,0,0,0,0,2,0,0,0,5,0,0]), 0)).includes("steal"));
-  assert.ok(!types(R.play(at([3,0,0,0,0,2,0,0,4,0,0,0,0,0]), 5)).includes("steal"));
+test("ingen stöld på motståndarens sida", () => {
+  const r = R.play(at([3,0,0,0,0,2,0,0,4,0,0,0,0,0]), 5);
+  assert.ok(!types(r).includes("steal"));
+  assert.deepEqual(r.state.pits, [3,0,0,0,0,0,1,1,4,0,0,0,0,0]);
 });
 
 test("13 stenar går ett helt varv och ger stöld", () => {

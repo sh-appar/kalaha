@@ -37,6 +37,7 @@
         <label><input type="radio" name="stones" value="4" checked><span><b>4</b> Snabbare parti</span></label>
         <label><input type="radio" name="stones" value="6"><span><b>6</b> Längre parti</span></label>
       </fieldset>
+      <label class="check"><input type="checkbox" id="show-counts">Visa antal stenar i groparna</label>
       <p id="new-starter"></p>
       <div class="actions">
         <button type="submit" class="quiet" value="cancel" id="new-cancel" formnovalidate>Avbryt</button>
@@ -63,10 +64,12 @@
       <p>Samla flest stenar i ditt bo, den stora skålen i din färg.</p>
       <h3>Ditt drag</h3>
       <p>Välj en av dina sex gropar. Stenarna delas ut en i taget motsols, även i ditt eget bo. Motståndarens bo hoppas över.</p>
+      <h3>Draget fortsätter</h3>
+      <p>Hamnar sista stenen i en grop där det redan ligger stenar, din eller motståndarens, tar du upp alla stenar där och fortsätter dela ut.</p>
       <h3>Extratur</h3>
-      <p>Hamnar sista stenen i ditt bo får du spela en gång till.</p>
-      <h3>Stöld</h3>
-      <p>Hamnar sista stenen i en tom grop på din sida, och det finns stenar mittemot, får du både din sten och stenarna mittemot i ditt bo. Är det tomt mittemot händer inget.</p>
+      <p>Hamnar sista stenen i ditt bo får du spela en gång till, från valfri egen grop.</p>
+      <h3>Tom grop och stöld</h3>
+      <p>Hamnar sista stenen i en tom grop är din tur slut. Ligger gropen på din sida, och det finns stenar mittemot, får du först både din sten och stenarna mittemot i ditt bo.</p>
       <h3>Spelet slutar</h3>
       <p>När en spelares alla sex gropar är tomma är spelet slut. Den andra spelaren lägger sina kvarvarande stenar i sitt eget bo. Flest stenar vinner.</p>
       <div class="actions"><button type="submit" class="primary">Stäng</button></div>
