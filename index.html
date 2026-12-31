@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12302c">
+  <title>Kalaha</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="rules.js" defer></script>
+  <script src="ui.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Kalaha</h1>
+    <nav>
+      <button type="button" class="quiet" id="open-rules">Regler</button>
+      <button type="button" class="primary" id="open-new">Nytt spel</button>
+    </nav>
+  </header>
+
+  <main>
+    <p class="player" data-player="1"><strong>Spelare 2</strong> <span class="turn"></span></p>
+    <div class="board" id="board">
+      <div class="banner" id="banner" aria-hidden="true"></div>
+      <div class="stones" id="stones" aria-hidden="true"></div>
+    </div>
+    <p class="player" data-player="0"><strong>Spelare 1</strong> <span class="turn"></span></p>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </main>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form method="dialog">
+      <h2 id="new-title">Nytt spel</h2>
+      <p id="new-warning">Partiet ni spelar nu avslutas.</p>
+      <fieldset>
+        <legend>Stenar i varje grop</legend>
+        <label><input type="radio" name="stones" value="4" checked><span><b>4</b> Snabbare parti</span></label>
+        <label><input type="radio" name="stones" value="6"><span><b>6</b> Längre parti</span></label>
+      </fieldset>
+      <p id="new-starter"></p>
+      <div class="actions">
+        <button type="submit" class="quiet" value="cancel" id="new-cancel" formnovalidate>Avbryt</button>
+        <button type="submit" class="primary" value="start" id="new-start">Starta spelet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <form method="dialog">
+      <h2 id="end-title"></h2>
+      <p class="score" id="end-score"></p>
+      <p id="end-note"></p>
+      <div class="actions">
+        <button type="submit" class="quiet" value="look">Se brädet</button>
+        <button type="submit" class="primary" value="again">Nytt spel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rules-dialog" aria-labelledby="rules-title">
+    <form method="dialog">
+      <h2 id="rules-title">Regler</h2>
+      <p>Samla flest stenar i ditt bo, den stora skålen i din färg.</p>
+      <h3>Ditt drag</h3>
+      <p>Välj en av dina sex gropar. Stenarna delas ut en i taget motsols, även i ditt eget bo. Motståndarens bo hoppas över.</p>
+      <h3>Extratur</h3>
+      <p>Hamnar sista stenen i ditt bo får du spela en gång till.</p>
+      <h3>Stöld</h3>
+      <p>Hamnar sista stenen i en tom grop på din sida, och det finns stenar mittemot, får du både din sten och stenarna mittemot i ditt bo. Är det tomt mittemot händer inget.</p>
+      <h3>Spelet slutar</h3>
+      <p>När en spelares alla sex gropar är tomma är spelet slut. Den andra spelaren lägger sina kvarvarande stenar i sitt eget bo. Flest stenar vinner.</p>
+      <div class="actions"><button type="submit" class="primary">Stäng</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
