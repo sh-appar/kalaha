@@ -17,7 +17,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 
 ## Senare
 - **Spela mot datorn.** En datormotståndare, så att man kan spela även när man är ensam. Behöver ingen server och är enklare att bygga än spel på två enheter. Olika svårighetsgrader, förslagsvis Lätt, Medel och Svår, där Lätt gör rimliga drag men missar saker ibland. Ska finnas i både Klassiskt och Lavin.
-- **Nytt läge: Kaos.** Slumpmässiga händelser som bryter upp partier som annars kan bli upprepande. Klassiskt och Lavin påverkas inte. Händelsen visas ett par drag i förväg så att man kan planera för den, och stenar som redan ligger i ett bo rörs aldrig. Förslag: en händelse ungefär var sjätte till åttonde drag. Alla händelser nedan ska provas, sedan behåller vi dem som fungerar:
+- **Nytt läge: Kaos.** Slumpmässiga händelser som bryter upp partier som annars kan bli upprepande. Bygger på reglerna i Lavin, men Klassiskt och Lavin finns kvar oförändrade som egna lägen. Händelsen visas ett par drag i förväg så att man kan planera för den, och stenar som redan ligger i ett bo rörs aldrig. Förslag: en händelse ungefär var sjätte till åttonde drag. Alla händelser nedan ska provas, med en av- och påknapp för varje så att de kan testas en i taget. Sedan behåller vi dem som fungerar:
   - **Jordbävning.** Stenarna i de små groparna skakas om och hamnar i nya gropar på samma sida.
   - **Snurren.** Brädet vrids ett halvt varv, så att spelarna byter sida men behåller sina bon.
   - **Motvind.** Nästa drag delas ut åt andra hållet. Risk: kan bli förvirrande.
