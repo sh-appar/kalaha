@@ -26,12 +26,12 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
   - **Guldsten.** En sten blir guld och är värd 3 poäng för den som får den i sitt bo.
   - **Istid.** En grop fryser och kan inte spelas på två drag.
   - **Skatan.** En fågel tar en sten ur den fullaste gropen och släpper den i en annan.
-- **Teman med egen bakgrund.** Man väljer själv tema, oberoende av spelläge, men Bergstopp kan föreslås när man väljer Lavin. Bakgrunderna är stiliserade och animerade och ritas direkt i koden. Brädet och stenarna byter också utseende. Rörelserna ska vara lugna, stenarna ska gå att räkna och spelarnas gula och blå färger ska synas tydligt i alla teman. Börja med Bergstopp och Forna Egypten. Förslag:
+- **Teman med egen bakgrund.** Man väljer själv tema, oberoende av spelläge, men Bergstopp kan föreslås när man väljer Lavin. Bakgrunderna är stiliserade och animerade och ritas direkt i koden. Brädet och stenarna byter också utseende. Rörelserna ska vara lugna, stenarna ska gå att räkna och spelarnas gula och blå färger ska synas tydligt i alla teman. Animationerna ska kunna stängas av. När någon når märket Lavin (se Lavinmärken) händer något stort i bakgrunden, olika för varje tema. Börja med Bergstopp och Forna Egypten. Förslag:
   - **Trä.** Dagens utseende, förvalt.
-  - **Bergstopp.** Snö och kall luft, med stenar som ser ut som is.
-  - **Forna Egypten.** Sand och pyramider, med stenar som ädelstenar.
+  - **Bergstopp.** Snö och kall luft, med stenar som ser ut som is. Snön faller sakta och moln driver förbi. Vid märket Lavin rasar en lavin nerför berget.
+  - **Forna Egypten.** Sand och pyramider, med stenar som ädelstenar. Sand blåser över dynerna, solen flimrar och ibland går en kamelkaravan förbi långt bort. Vid märket Lavin kommer en sandstorm.
   - **Djungel.** Grönska och gamla ruiner.
-  - **Rymden.** Mörkt med stjärnor, och stenar som små planeter.
+  - **Rymden.** Mörkt med stjärnor, och stenar som små planeter. Vid märket Lavin kommer ett meteorregn.
   - **Havsbotten.** Blått ljus, med pärlor som stenar.
 - **Version 2: spela på två enheter.** Spela mot någon på en annan enhet via en länk.
 
