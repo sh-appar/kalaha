@@ -15,3 +15,4 @@ Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 - Texter som användaren ser är på svenska.
 - Spara en version i Git när något har ändrats.
 - Projektet ska inte in i idélistan (`BACKLOG.md`). Användaren har sagt nej, fråga inte igen.
+- Testa själv i webbläsaren med Playwright innan något kallas klart. Be inte användaren testa det som går att testa så. Playwright finns redan som verktyg i Claude Code. Starta en lokal server först (`python -m http.server 8347 --bind 127.0.0.1`) och stäng den efteråt.
