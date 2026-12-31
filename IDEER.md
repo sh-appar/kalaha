@@ -7,15 +7,20 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## Finlir
 Idéer som inte är beslutade än, med dem som troligen ger mest först.
-- **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp. I Lavin och Kaos hörs ett dovt muller som växer för varje nytt lavinmärke och tystnar när draget är slut (se Lavinmärken). Klicken från stenarna tonas ner medan mullret växer, så att det inte blir oväsen. Balansen provas ut och justeras när ljudet är byggt.
+- **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp. I Lavin och Kaos hörs ett dovt muller som växer för varje nytt dragmärke och tystnar när draget är slut (se Dragmärken). Klicken från stenarna tonas ner medan mullret växer, så att det inte blir oväsen. Balansen provas ut och justeras när ljudet är byggt.
 - **Visa senaste draget.** En svag markering av gropen som spelades och var sista stenen hamnade.
 - **Tydligare turbyte.** Brädets kant får en svag glöd på den sida som ska spela.
 - **Mer tyngd i stölden.** Stenarna kommer en och en i snabb följd till boet medan siffran tickar upp.
 - **Stenar som ser slumpade ut.** Små skillnader i läge och storlek, men de ska fortfarande gå att räkna.
 - **Ställning och ledartabell.** Kräver spelarnamnen, och att man kan välja bland tidigare namn så att samma person inte hamnar i tabellen två gånger. Partier mot datorn räknas inte. Allt sparas bara i webbläsaren på den datorn; en gemensam tabell för flera enheter hör ihop med version 2. Byggs i två steg:
   - **Ställning i vinstrutan.** Till exempel "Anna 3 – 2 Erik".
-  - **Ledartabell.** Namn, vinster och spelade partier, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta lavinen (i Lavin och Kaos), största segern och flest vinster i rad.
-- **Lavinmärken.** I Lavin och Kaos: märken med roliga, barnvänliga namn när samma drag fortsätter flera gånger, som "killstreaks" i actionspel. Förslag med snötema: Snöboll (2), Snöyra (3), Snöstorm (4), Lavin (6), Megalavin (8), Snömonstret vaknar (10 eller fler). Varje ny upptagen hög räknas, men inte extraturer. Märket växer under dragets gång, täcker inte groparna och gör inte draget längre. Varje nytt märke höjer mullret ett steg (se Ljud), men märkena ska fungera även med ljudet av. Längsta lavinen visas i vinstrutan. Gränserna är gissningar: låt datorn spela några tusen partier först och se hur vanliga långa drag är.
+  - **Ledartabell.** Namn, vinster och spelade partier, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
+- **Dragmärken.** I Lavin och Kaos: märken med roliga, barnvänliga namn när samma drag fortsätter flera gånger, som "killstreaks" i actionspel. Varje ny upptagen hög räknas, men inte extraturer. Namnen följer temat (se Teman med egen bakgrund), men gränserna är desamma i alla teman. Märket växer under dragets gång, täcker inte groparna och gör inte draget längre. Varje nytt märke höjer mullret ett steg (se Ljud), men märkena ska fungera även med ljudet av. Längsta draget visas i vinstrutan som en siffra, så att det går att jämföra mellan teman. Gränserna är gissningar: låt datorn spela några tusen partier först och se hur vanliga långa drag är. Namn vid 2, 3, 4, 6, 8 och 10 eller fler fortsättningar:
+  - **Bergstopp och Trä.** Snöboll, Snöyra, Snöstorm, Lavin, Megalavin, Yetin vaknar (alternativ: Bergakungen vaknar, Frostjätten vaknar).
+  - **Forna Egypten.** Sandkorn, Sandvirvel, Ökenvind, Sandstorm, Faraos vrede, Mumien vaknar.
+  - **Djungel.** Lövprassel, Apbus, Lianrace, Papegojfest, Gorillavrål, Djungelkungen vaknar.
+  - **Rymden.** Stjärnfall, Raketstart, Ljusfart, Meteorregn, Supernova, Svarta hålet vaknar (alternativ: Stjärnätaren vaknar, Marsianerna vaknar).
+  - **Havsbotten.** Bubbla, Fiskstim, Strömvirvel, Valplask, Jättevåg, Kraken vaknar.
 
 ## Senare
 - **Spela mot datorn.** En datormotståndare, så att man kan spela även när man är ensam. Behöver ingen server och är enklare att bygga än spel på två enheter. Olika svårighetsgrader, förslagsvis Lätt, Medel och Svår, där Lätt gör rimliga drag men missar saker ibland. Ska finnas i både Klassiskt och Lavin.
@@ -26,13 +31,13 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
   - **Guldsten.** En sten blir guld och är värd 3 poäng för den som får den i sitt bo.
   - **Istid.** En grop fryser och kan inte spelas på två drag.
   - **Skatan.** En fågel tar en sten ur den fullaste gropen och släpper den i en annan.
-- **Teman med egen bakgrund.** Man väljer själv tema, oberoende av spelläge, men Bergstopp kan föreslås när man väljer Lavin. Bakgrunderna är stiliserade och animerade och ritas direkt i koden. Brädet och stenarna byter också utseende. Rörelserna ska vara lugna, stenarna ska gå att räkna och spelarnas gula och blå färger ska synas tydligt i alla teman. Animationerna ska kunna stängas av. När någon når märket Lavin (se Lavinmärken) visas en kort bakgrundseffekt, olika för varje tema. Den är bara för stämningen och påverkar inte spelet, till skillnad från händelserna i Kaos. Börja med Bergstopp och Forna Egypten. Förslag:
+- **Teman med egen bakgrund.** Man väljer själv tema, oberoende av spelläge, men Bergstopp kan föreslås när man väljer Lavin. Bakgrunderna är stiliserade och animerade och ritas direkt i koden. Brädet och stenarna byter också utseende. Rörelserna ska vara lugna, stenarna ska gå att räkna och spelarnas gula och blå färger ska synas tydligt i alla teman. Animationerna ska kunna stängas av. Dragmärkena får egna namn i varje tema (se Dragmärken). Vid det fjärde märket, sex fortsättningar, visas en kort bakgrundseffekt, olika för varje tema. Den är bara för stämningen och påverkar inte spelet, till skillnad från händelserna i Kaos. Börja med Bergstopp och Forna Egypten. Förslag:
   - **Trä.** Dagens utseende, förvalt. Ingen bakgrundseffekt, så att det finns ett lugnt tema.
   - **Bergstopp.** Snö och kall luft, med stenar som ser ut som is. Snön faller sakta och moln driver förbi. Vid märket Lavin rasar en lavin nerför berget.
-  - **Forna Egypten.** Sand och pyramider, med stenar som ädelstenar. Sand blåser över dynerna, solen flimrar och ibland går en kamelkaravan förbi långt bort. Vid märket Lavin kommer en sandstorm.
-  - **Djungel.** Grönska och gamla ruiner. Vid märket Lavin lyfter en flock papegojor.
-  - **Rymden.** Mörkt med stjärnor, och stenar som små planeter. Vid märket Lavin kommer ett meteorregn.
-  - **Havsbotten.** Blått ljus, med pärlor som stenar. Vid märket Lavin glider en val förbi.
+  - **Forna Egypten.** Sand och pyramider, med stenar som ädelstenar. Sand blåser över dynerna, solen flimrar och ibland går en kamelkaravan förbi långt bort. Vid märket Sandstorm kommer en sandstorm.
+  - **Djungel.** Grönska och gamla ruiner. Vid märket Papegojfest lyfter en flock papegojor.
+  - **Rymden.** Mörkt med stjärnor, och stenar som små planeter. Vid märket Meteorregn kommer ett meteorregn.
+  - **Havsbotten.** Blått ljus, med pärlor som stenar. Vid märket Valplask glider en val förbi.
 - **Version 2: spela på två enheter.** Spela mot någon på en annan enhet via en länk.
 
 ## Att kontrollera
