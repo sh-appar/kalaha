@@ -15,6 +15,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - **Ställning över flera partier.** Till exempel "Anna 3 – 2 Erik" i vinstrutan. Passar att bygga ihop med spelarnamnen.
 
 ## Senare
+- **Spela mot datorn.** En datormotståndare, så att man kan spela även när man är ensam. Behöver ingen server och är enklare att bygga än spel på två enheter. Att bestämma: svårighetsgrader och om den ska finnas i både Klassiskt och Lavin.
 - **Version 2: spela på två enheter.** Spela mot någon på en annan enhet via en länk.
 
 ## Att kontrollera
