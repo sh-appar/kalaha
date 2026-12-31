@@ -13,6 +13,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - **Mer tyngd i stölden.** Stenarna kommer en och en i snabb följd till boet medan siffran tickar upp.
 - **Stenar som ser slumpade ut.** Små skillnader i läge och storlek, men de ska fortfarande gå att räkna.
 - **Ställning över flera partier.** Till exempel "Anna 3 – 2 Erik" i vinstrutan. Passar att bygga ihop med spelarnamnen.
+- **Lavinmärken.** Bara i Lavin: märken med roliga, barnvänliga namn när samma drag fortsätter flera gånger, som "killstreaks" i actionspel. Förslag med snötema: Snöboll (2), Snöyra (3), Snöstorm (4), Lavin (6), Megalavin (8), Snömonstret vaknar (10 eller fler). Varje ny upptagen hög räknas, men inte extraturer. Märket växer under dragets gång, täcker inte groparna och gör inte draget längre. Längsta lavinen visas i vinstrutan. Gränserna är gissningar: låt datorn spela några tusen partier först och se hur vanliga långa drag är.
 
 ## Senare
 - **Spela mot datorn.** En datormotståndare, så att man kan spela även när man är ensam. Behöver ingen server och är enklare att bygga än spel på två enheter. Olika svårighetsgrader, förslagsvis Lätt, Medel och Svår, där Lätt gör rimliga drag men missar saker ibland. Ska finnas i både Klassiskt och Lavin.
