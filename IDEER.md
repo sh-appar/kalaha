@@ -12,7 +12,9 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - **Tydligare turbyte.** Brädets kant får en svag glöd på den sida som ska spela.
 - **Mer tyngd i stölden.** Stenarna kommer en och en i snabb följd till boet medan siffran tickar upp.
 - **Stenar som ser slumpade ut.** Små skillnader i läge och storlek, men de ska fortfarande gå att räkna.
-- **Ställning över flera partier.** Till exempel "Anna 3 – 2 Erik" i vinstrutan. Passar att bygga ihop med spelarnamnen.
+- **Ställning och ledartabell.** Kräver spelarnamnen, och att man kan välja bland tidigare namn så att samma person inte hamnar i tabellen två gånger. Partier mot datorn räknas inte. Allt sparas bara i webbläsaren på den datorn; en gemensam tabell för flera enheter hör ihop med version 2. Byggs i två steg:
+  - **Ställning i vinstrutan.** Till exempel "Anna 3 – 2 Erik".
+  - **Ledartabell.** Namn, vinster och spelade partier, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta lavinen (i Lavin och Kaos), största segern och flest vinster i rad.
 - **Lavinmärken.** I Lavin och Kaos: märken med roliga, barnvänliga namn när samma drag fortsätter flera gånger, som "killstreaks" i actionspel. Förslag med snötema: Snöboll (2), Snöyra (3), Snöstorm (4), Lavin (6), Megalavin (8), Snömonstret vaknar (10 eller fler). Varje ny upptagen hög räknas, men inte extraturer. Märket växer under dragets gång, täcker inte groparna och gör inte draget längre. Varje nytt märke höjer mullret ett steg (se Ljud), men märkena ska fungera även med ljudet av. Längsta lavinen visas i vinstrutan. Gränserna är gissningar: låt datorn spela några tusen partier först och se hur vanliga långa drag är.
 
 ## Senare
