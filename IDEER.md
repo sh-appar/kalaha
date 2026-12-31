@@ -17,6 +17,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
   - **Djungel.** Lövprassel, Apbus, Lianrace, Papegojfest, Gorillavrål, Djungelkungen vaknar.
   - **Rymden.** Stjärnfall, Raketstart, Ljusfart, Meteorregn, Supernova, Svarta hålet vaknar.
   - **Havsbotten.** Bubbla, Fiskstim, Strömvirvel, Valplask, Jättevåg, Kraken vaknar.
+- **Final: "Anna tar rubbet!".** När en sida är tom tonas brädet ner och en skylt slår ner med antalet stenar, till exempel "+9", och en kort förklaring. De sista stenarna hoppar på plats i ungefär två sekunder och flyger sedan en och en till boet medan skylten räknar ner. En provversion är gjord och uppskattad men inte godkänd än. Återstår att testa mobilstorlek och långa namn.
 
 ## Senare
 - **Spela mot datorn.** En datormotståndare, så att man kan spela även när man är ensam. Behöver ingen server och är enklare att bygga än spel på två enheter. Olika svårighetsgrader, förslagsvis Lätt, Medel och Svår, där Lätt gör rimliga drag men missar saker ibland. Ska finnas i både Klassiskt och Lavin.
