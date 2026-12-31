@@ -17,6 +17,13 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 
 ## Senare
 - **Spela mot datorn.** En datormotståndare, så att man kan spela även när man är ensam. Behöver ingen server och är enklare att bygga än spel på två enheter. Olika svårighetsgrader, förslagsvis Lätt, Medel och Svår, där Lätt gör rimliga drag men missar saker ibland. Ska finnas i både Klassiskt och Lavin.
+- **Nytt läge: Kaos.** Slumpmässiga händelser som bryter upp partier som annars kan bli upprepande. Klassiskt och Lavin påverkas inte. Händelsen visas ett par drag i förväg så att man kan planera för den, och stenar som redan ligger i ett bo rörs aldrig. Förslag: en händelse ungefär var sjätte till åttonde drag. Alla händelser nedan ska provas, sedan behåller vi dem som fungerar:
+  - **Jordbävning.** Stenarna i de små groparna skakas om och hamnar i nya gropar på samma sida.
+  - **Snurren.** Brädet vrids ett halvt varv, så att spelarna byter sida men behåller sina bon.
+  - **Motvind.** Nästa drag delas ut åt andra hållet. Risk: kan bli förvirrande.
+  - **Guldsten.** En sten blir guld och är värd 3 poäng för den som får den i sitt bo.
+  - **Istid.** En grop fryser och kan inte spelas på två drag.
+  - **Skatan.** En fågel tar en sten ur den fullaste gropen och släpper den i en annan.
 - **Version 2: spela på två enheter.** Spela mot någon på en annan enhet via en länk.
 
 ## Att kontrollera
