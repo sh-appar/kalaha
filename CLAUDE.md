@@ -21,5 +21,14 @@ Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 - Texter som användaren ser är på svenska.
 - Spara en version i Git när något har ändrats.
 - Projektet ska inte in i idélistan (`BACKLOG.md`). Användaren har sagt nej, fråga inte igen.
-- Testa själv i webbläsaren med Playwright innan något kallas klart. Be inte användaren testa det som går att testa så. Playwright finns redan som verktyg i Claude Code. Starta en lokal server först (`python -m http.server 8347 --bind 127.0.0.1`) och stäng den efteråt.
-- Playwright ska alltid köras i bakgrunden (headless), aldrig i ett synligt fönster. Det ställs in med `PLAYWRIGHT_MCP_HEADLESS` i `.claude/settings.json`. Kontrollera att variabeln är satt innan Playwright används. Är den inte det: starta Playwright från ett skript med variabeln satt i stället. Saknas Playwrights egen webbläsare: använd Edge (`channel: 'msedge'`), ladda inte ner något utan att fråga.
+
+## Tester
+- Testa själv innan något kallas klart, men bara så mycket som ändringen kräver:
+  - Text, färg eller liten detalj: en snabb titt på just det.
+  - Spelregler: `node --test` och ett par drag i webbläsaren.
+  - Animationer, knappar eller rutor: bara de delar som påverkas.
+  - Ny version eller större ombyggnad: alla tester, och öppna även `index.html` direkt som vid dubbelklick.
+- Snabbspola animationerna i testerna, utom när det är animationen som testas.
+- Be inte användaren testa det som går att testa själv.
+- Använd Playwright utan synligt fönster (`PLAYWRIGHT_MCP_HEADLESS` i `.claude/settings.json`, eller satt i skriptet). Saknas dess webbläsare: använd Edge (`channel: 'msedge'`). Ladda inte ner något utan att fråga.
+- Testa via en lokal server (`python -m http.server 8347 --bind 127.0.0.1`) och stäng den efteråt.
