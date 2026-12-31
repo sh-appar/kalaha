@@ -98,17 +98,27 @@ main {
   --glow: transparent;
   --gx: 0;
   --gy: 0;
-  transition: box-shadow .5s;
   box-shadow:
-    inset calc(var(--gx) * -7px) calc(var(--gy) * -7px) 9px -4px var(--glow),
-    calc(var(--gx) * 16px) calc(var(--gy) * 16px) 34px -6px var(--glow),
     inset 0 2px 1px rgb(255 220 170 / .45),
     inset 0 -5px 8px rgb(30 12 0 / .5),
     0 10px 0 -2px #40220f,
     0 34px 50px -8px rgb(0 0 0 / .55);
 }
-.board[data-turn="0"] { --glow: color-mix(in srgb, var(--p0), transparent 35%); --gy: 1; }
-.board[data-turn="1"] { --glow: color-mix(in srgb, var(--p1), transparent 35%); --gy: -1; }
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset calc(var(--gx) * -7px) calc(var(--gy) * -7px) 9px -4px var(--glow),
+    calc(var(--gx) * 16px) calc(var(--gy) * 16px) 36px -5px var(--glow);
+  transition: box-shadow .5s;
+  animation: breathe 1.7s ease-in-out infinite alternate;
+}
+@keyframes breathe { from { opacity: 1; } to { opacity: .3; } }
+.board[data-turn="0"] { --glow: color-mix(in srgb, var(--p0), transparent 20%); --gy: 1; }
+.board[data-turn="1"] { --glow: color-mix(in srgb, var(--p1), transparent 20%); --gy: -1; }
 .cell {
   --me: var(--p0);
   grid-column: var(--col);
@@ -388,7 +398,8 @@ fieldset input:focus-visible + span { outline: 3px solid #1d4740; outline-offset
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stone, .well, .player, .board, .bowl b { transition: none; }
+  .stone, .well, .player, .board::before, .bowl b { transition: none; }
+  .board::before { animation: none; }
   #end-card { animation: none; }
   .banner.show { animation: show 1.2s both; }
   @keyframes show { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
