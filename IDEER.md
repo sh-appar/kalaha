@@ -21,6 +21,8 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 ## Egen stil
 Från en granskning av vad som ser AI-genererat ut. Inget är beslutat än. Förslag: gör de tre första före dragmärkena, så att märkena får rätt stil från början.
 
+**Skiss av punkt 1–3, väntar på beslut.** Brädet är startskärmen: K-A-L-A-H-A ligger i de sex övre groparna, stenar och läge väljs i groparna under och namnen skrivs vid brädet. Namnet och siffrorna är egenritade, med en glaskula i varje A. Kvar att lösa: fritt typsnitt för övrig text, om ringarna är för svaga på mobilen, tydligare val för att visa antalet stenar, och samma stil i regelrutan och vinstrutan.
+
 **Syns mest**
 1. **Rutorna.** Gräddvitt med brunt är en vanlig AI-palett, och "Nytt spel" ser ut som ett inställningsformulär. Startrutan kan bli en del av brädet, till exempel att man väljer 4 eller 6 genom att se stenarna i en grop.
 2. **Eget typsnitt.** Nu används det som finns på enheten, så spelet ser olika ut på dator och mobil och namnet "Kalaha" saknar karaktär. Välj ett gratis typsnitt som följer med spelet. Fråga innan det laddas ner.
