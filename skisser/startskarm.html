@@ -13,8 +13,8 @@ svg.g{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;s
 [hidden]{display:none!important}
 .play .only-start,.start .only-play{display:none!important}
 
-#page{display:grid;width:calc(var(--pit)*9.63);grid-template-columns:minmax(0,1fr) auto}
-#page.start{--pit:min(136px,(100vw - 40px)/9.8,(100dvh - 428px)/2.66);grid-template-areas:"n1 top" "board board" "below below" "foot foot"}
+#page{--air:clamp(24px,13.5dvh - 64px,44px);display:grid;width:calc(var(--pit)*9.63);grid-template-columns:minmax(0,1fr) auto}
+#page.start{--pit:min(136px,(100vw - 40px)/9.8,(100dvh - 364px - var(--air))/2.66);grid-template-areas:"n1 top" "board board" "below below" "foot foot"}
 #page.play{--pit:min(136px,(100vw - 40px)/9.8,(100dvh - 240px)/2.75);grid-template-areas:"top top" "n1 n1" "board board" "n0 n0"}
 
 .top{grid-area:top;display:flex;align-items:center;gap:24px;height:48px;margin-bottom:12px}
@@ -50,8 +50,6 @@ box-shadow:inset 0 2px 1px rgb(255 220 170/.45),inset 0 -5px 8px rgb(30 12 0/.5)
 .num svg{width:auto;height:100%;margin:0 calc(var(--pit)*-.1);stroke-width:12;filter:drop-shadow(0 2px 1px rgb(30 10 0/.9))}
 .store[data-o="1"] .num{top:0}.store[data-o="0"] .num{bottom:0}.start .num{opacity:0;transition:none}
 .play .store[data-o="1"] .well{inset:calc(var(--pit)*.58) 0 0}.play .store[data-o="0"] .well{inset:0 0 calc(var(--pit)*.58)}
-.counts .cell[data-n]::after{content:attr(data-n);position:absolute;z-index:1;left:50%;translate:-50%;line-height:1;font-weight:600;font-variant-numeric:tabular-nums lining-nums;font-size:max(13px,calc(var(--pit)*.17));text-shadow:0 1px 3px rgb(30 10 0/.9)}
-.start .counts .cell[data-o="1"]::after{content:none}.counts .cell[data-o="1"]::after{bottom:100%}.counts .cell[data-o="0"]::after{top:100%}
 .can{cursor:pointer}.can .well::after{content:"";position:absolute;inset:0;border-radius:50%;border:max(3px,calc(var(--pit)*.03)) solid var(--me)}
 .can:focus-visible{border-radius:50%}
 @media(hover:hover){.can:hover .well{transform:scale(1.05);background:radial-gradient(circle at 50% 60%,#9a6239,#55301a 75%)}}
@@ -81,7 +79,7 @@ fieldset{min-width:0;border:0;margin:0;padding:0}legend{padding:0;margin-bottom:
 
 
 /* Starta: en bricka i färgen för den som börjar */
-.foot{grid-area:foot;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
+.foot{grid-area:foot;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:var(--air)}
 #go{min-width:200px;height:58px;padding:0 36px 3px;border-radius:12px;background:linear-gradient(color-mix(in srgb,var(--turn),white 22%),var(--turn) 45%);color:var(--ink);font-size:1.5rem;font-weight:600;box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--turn),black 30%),inset 0 1px 1px rgb(255 255 255/.7),0 12px 18px -6px rgb(0 0 0/.6);transition:transform .15s,filter .15s,background-color .3s}
 #go:hover{filter:brightness(1.08);transform:translateY(-2px)}#go:active{transform:translateY(2px);filter:brightness(.95)}
 .first{margin:0;font-size:1.15rem;line-height:1.3;text-align:center}.first b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;color:var(--turn);font-weight:600}.first span{display:block;font-size:1rem;opacity:.9}
@@ -95,19 +93,19 @@ dialog::backdrop{background:rgb(6 20 18/.68)}dialog h2{margin:0 0 10px;font-size
 dialog button{display:block;margin:24px 0 0 auto;min-height:44px;padding:0 20px;border-radius:12px;background:#1d4740;color:#fff;font-weight:600}dialog :focus-visible{outline-color:#1d4740}
 
 /* Smalare eller lägre fönster: nedre namnet i hörnet bredvid Starta */
-@media(max-width:1000px),(max-height:740px){
-#page.start{--pit:min(136px,(100vw - 40px)/9.8,(100dvh - 376px)/2.66);}
+@media(max-width:1000px),(max-height:690px){
+#page.start{--pit:min(136px,(100vw - 40px)/9.8,(100dvh - 364px - var(--air))/2.66);}
 .start .who{font-size:1.1rem}.start .who[data-p="0"]{grid-area:foot;align-self:end;margin:0 0 7px}.start .field{width:11em}
-.choices{flex-wrap:nowrap;max-width:none;gap:clamp(28px,5vw,64px)}.count{margin-top:28px;align-self:flex-start}}
+.choices{flex-wrap:nowrap;max-width:none;gap:clamp(28px,5vw,64px)}}
 @media(max-height:560px) and (orientation:landscape){
 body{padding:4px 16px 8px}
 #page.start{--pit:min(100px,(100vw - 32px)/9.63,(100dvh - 190px)/2.66);grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"n1 n0 top" "board board board" "below below below"}
 #page.play{--pit:min(100px,(100vw - 32px)/9.63,(100dvh - 120px)/2.66);grid-template-areas:"n1 top" "board board" "n0 n0"}
 .start .who[data-p="0"]{grid-area:n0;justify-self:start;align-self:auto;margin:0 0 0 12px}.start .top{justify-self:end}.top,.who[data-p],.start .who[data-p]{height:44px;margin-bottom:5px}.top{gap:18px}.top button{font-size:1rem}.play .top{justify-self:end}.word{margin-right:6px}.word svg{width:24px;height:24px}.word i{margin-left:10px;font-size:1rem}
 .who,.start .who{font-size:1.05rem}.start .field{width:10em}.field svg{width:16px;height:16px}.tag{padding:6px 14px}.play .who[data-p="0"]{height:36px;margin:14px 0 0}
-.choices{gap:clamp(14px,3vw,36px);margin-top:14px}legend{font-size:1rem;line-height:20px;margin:0}.opt{min-height:44px;font-size:1rem;gap:9px}.pair{display:flex;gap:16px}.hole{width:24px;height:24px}.hole .glass{inset:2px}
+.choices{gap:clamp(14px,3vw,36px);margin-top:14px}legend{font-size:1rem;line-height:20px;margin:0}.opt{min-height:44px;font-size:1rem;gap:9px}.hole{width:24px;height:24px}.hole .glass{inset:2px}
 .txt{flex-direction:column;gap:0;line-height:1.15}.txt small{font-size:.9rem}
-#page.start .board{justify-self:center}fieldset:first-child{min-width:172px}.choices{justify-self:start}.count{position:absolute;left:0;bottom:0;margin:0}.count b{white-space:nowrap}
+#page.start .board{justify-self:center}fieldset:first-child{min-width:172px}.choices{justify-self:start}
 .foot{grid-area:below;align-items:stretch;justify-self:end;align-self:end;gap:6px;margin:12px 0 0;min-height:0}#go{min-width:150px;height:48px;padding:0 20px 3px;font-size:1.3rem}.first{text-align:center;font-size:1rem;line-height:1.2;max-width:11.5em}.first span{font-size:.9rem}}
 
 /* Högre än brett: brädet vrids ett kvarts varv, valen ligger bredvid och Starta längst ner vid tummen */
@@ -120,20 +118,18 @@ body{padding:6px 14px 14px;place-content:center}
 .word svg{width:23px;height:23px;margin:0 -3px}.word i{margin-left:8px;font-size:.95rem}
 .who[data-p],.start .who[data-p]{grid-area:names;align-self:auto;height:44px;margin:0 0 14px;font-size:1.1rem;justify-self:end;width:calc(50% - 6px)}.start .who[data-p="1"],.play .who[data-p="1"]{justify-self:start}.play .who[data-p="0"]{grid-area:names;margin:0 0 14px}
 .start .field{width:100%;padding:0 9px;gap:5px}.field svg{width:16px;height:16px}.tag{padding:8px 12px}.play .who[data-p="0"]{justify-content:end}.tag i{display:none}
-.board{justify-self:start;align-self:start;grid-template-columns:repeat(2,var(--pit));grid-auto-rows:var(--pit);gap:calc(var(--pit)*.1) calc(var(--pit)*.3);padding:calc(var(--pit)*.22) calc(var(--pit)*.4);margin-bottom:8px}
+.board{justify-self:start;align-self:start;grid-template-columns:repeat(2,var(--pit));grid-auto-rows:var(--pit);gap:calc(var(--pit)*.1) calc(var(--pit)*.3);padding:calc(var(--pit)*.22) calc(var(--pit)*.26);margin-bottom:8px}
 .play .board{justify-self:center}
 .cell{grid-column:var(--mc);grid-row:var(--mr)}
 .board::before{--x:1;--y:0}.board[data-t="1"]::before{--x:-1;--y:0}
 .num{top:50%!important;bottom:auto!important;right:auto;width:calc(var(--pit)*.9);translate:0 -50%}
 .play .store .well{inset:0 0 0 calc(var(--pit)*.9)!important}
-.counts .cell[data-n]::after{top:50%!important;bottom:auto!important;translate:0 -50%;width:calc(var(--pit)*.4);text-align:center;font-size:clamp(14px,calc(var(--pit)*.24),20px)}.counts .cell[data-o="1"]::after{left:auto;right:100%}.counts .cell[data-o="0"]::after{left:100%}
 .choices{grid-area:choices;justify-self:start;flex-flow:column;justify-content:center;gap:clamp(10px,3dvh,30px);margin:0 0 0 20px}
 .opt{font-size:1.1rem;gap:10px}.txt{flex-direction:column;gap:1px;line-height:1.2;padding:5px 0}.txt small{font-size:.95rem}
-.count{margin:0;align-self:flex-start}.count b{line-height:1.2}
+
 .foot{justify-self:stretch;align-items:stretch;gap:6px;margin-top:12px;min-height:0}#go{width:100%;height:56px}.first{max-width:none;text-align:center;line-height:1.2}.first b{max-width:calc(100% - 4em)}}
-@media(max-height:620px) and (orientation:portrait){.pair{display:flex;gap:22px}}
 @media(max-width:374px){.word i{display:none}.choices{margin-left:14px}}
-@media(max-height:560px) and (max-width:650px) and (orientation:landscape){#page.start{--pit:min((100vw - 32px)/9.63,(100dvh - 206px)/2.66);width:calc(100vw - 32px)}.word{display:none}.start .field{width:8em}.start .who[data-p="0"]{margin-left:6px}.start .top{gap:12px}.field svg{display:none}.pair{gap:10px}.choices{gap:4px}.txt small{font-size:.82rem}fieldset:first-child{min-width:164px}.opt{gap:7px}.count b{font-size:.95rem}#go{min-width:0;height:44px;padding:0 10px 3px}.first{width:8.4em;font-size:.95rem}.first span{font-size:.85rem;line-height:1.15}}
+@media(max-height:560px) and (max-width:650px) and (orientation:landscape){#page.start{--pit:min((100vw - 32px)/9.63,(100dvh - 206px)/2.66);width:calc(100vw - 32px)}.word{display:none}.start .field{width:8em}.start .who[data-p="0"]{margin-left:6px}.start .top{gap:12px}.field svg{display:none}.choices{gap:4px}.txt small{font-size:.82rem}fieldset:first-child{min-width:164px}.opt{gap:7px}#go{min-width:0;height:44px;padding:0 10px 3px}.first{width:8.4em;font-size:.95rem}.first span{font-size:.85rem;line-height:1.15}}
 @media(min-width:700px) and (max-aspect-ratio:9/10){.choices{margin-left:56px}.opt{font-size:1.25rem}.txt small{font-size:1.1rem}legend{font-size:1.2rem}#go{width:min(100%,420px);margin:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -146,7 +142,6 @@ body{padding:6px 14px 14px;place-content:center}
  <div class="choices only-start">
   <fieldset><legend>Stenar i varje grop</legend><div class="pair"><label class="opt"><input type="radio" name="stones" value="4" checked><span class="hole"></span><b>4</b></label><label class="opt"><input type="radio" name="stones" value="6"><span class="hole"></span><b>6</b></label></div></fieldset>
   <fieldset><legend>Spelläge</legend><label class="opt"><input type="radio" name="mode" value="Klassiskt" checked><span class="hole"></span><span class="txt"><b>Klassiskt</b><small>För strategen</small></span></label><label class="opt"><input type="radio" name="mode" value="Lavin"><span class="hole"></span><span class="txt"><b>Lavin</b><small>För våghalsen</small></span></label></fieldset>
-  <label class="opt count"><input type="checkbox" role="switch" id="counts"><span class="hole"></span><b>Visa antal stenar</b></label>
  </div>
  <div class="foot only-start"><p class="first" id="first"></p><button id="go" aria-describedby="first">Starta</button></div>
  <p class="sr" id="live" aria-live="polite"></p>
@@ -180,10 +175,10 @@ let game=null,lastStarter=1,n=4,stones=[]; // game: partiet som pågår, med sin
 
 /* Valen och namnen minns till nästa gång, om webbläsaren tillåter det */
 const KEY='kalaha-skiss';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({names:fields.map(f=>f.value),stones:pick('stones'),mode:pick('mode'),counts:$('counts').checked}))}catch{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({names:fields.map(f=>f.value),stones:pick('stones'),mode:pick('mode')}))}catch{}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return;
  fields.forEach((f,p)=>f.value=String(s.names?.[p]??'').slice(0,14));
- for(const k of['stones','mode'])document.querySelectorAll(`input[name=${k}]`).forEach(r=>{if(r.value===s[k])r.checked=true});$('counts').checked=s.counts===true}catch{}}
+ for(const k of['stones','mode'])document.querySelectorAll(`input[name=${k}]`).forEach(r=>{if(r.value===s[k])r.checked=true})}catch{}}
 
 const cells=[];
 for(const p of[13,12,11,10,9,8,7,0,1,2,3,4,5,6]){const store=p%7===6,o=p<7?0:1,e=document.createElement(store?'div':'button');
@@ -245,9 +240,9 @@ function fitNames(){fields.forEach(f=>{if(f.offsetWidth)fit(f,()=>f.clientWidth-
  tags.forEach(t=>{const b=t.querySelector('b');if(b&&t.offsetWidth)fit(b,()=>t.parentElement.clientWidth-(t.scrollWidth-b.offsetWidth),()=>b.offsetWidth)})}
 
 function show(){const play=page.classList.contains('play'),t=play?game.turn:1-lastStarter;
- board.dataset.t=t;page.style.setProperty('--turn',`var(--p${t})`);board.inert=!play;board.classList.toggle('counts',$('counts').checked);
+ board.dataset.t=t;page.style.setProperty('--turn',`var(--p${t})`);board.inert=!play;
  cells.forEach((c,p)=>{const o=p<7?0:1;if(p%7===6)return c.setAttribute('aria-label',`Bo för ${nameOf(o)}, 0 stenar`);
-  c.dataset.n=n;const can=play&&o===t;c.classList.toggle('can',can);c.setAttribute('aria-disabled',!can);c.setAttribute('aria-label',`${nameOf(o)}, grop ${p%7+1}, ${n} stenar`)});
+  const can=play&&o===t;c.classList.toggle('can',can);c.setAttribute('aria-disabled',!can);c.setAttribute('aria-label',`${nameOf(o)}, grop ${p%7+1}, ${n} stenar`)});
  tags.forEach((g,p)=>{const b=document.createElement('b');b.textContent=nameOf(p);g.replaceChildren(b);g.classList.toggle('on',p===t);if(p===t)g.insertAdjacentHTML('beforeend','<i>Din tur</i>')});
  const b=document.createElement('b');b.textContent=nameOf(1-lastStarter);$('first').replaceChildren(b,' börjar');
  if(game)$('first').insertAdjacentHTML('beforeend','<span>Partiet ni spelar nu avslutas då.</span>');
@@ -278,9 +273,7 @@ const marble=color=>{const m=document.createElement('span');m.className='glass';
   if(!calm.matches)m.animate([{transform:`translate(${a.left-z.left}px,${a.top-z.top}px) rotate(-360deg)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,.7,.3,1)'});
   if(name==='stones'){const fresh=stock(+r.value);lay();drop(fresh)}save();show()});
  m.place=()=>hole().append(m);(window.marbles??=[]).push(m)});
-const third=marble(C[2]),setThird=()=>{$('counts').checked?$('counts').nextElementSibling.append(third):third.remove()};
-$('counts').onchange=()=>{setThird();if($('counts').checked&&!calm.matches)third.animate([{transform:'translateY(-26px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.5,0,.9,.5)'});save();show()};
 
-load();marbles.forEach(m=>m.place());setThird();stock(+pick('stones'));letters();show();lay(true);stones.forEach(s=>s.el.style.transition='');
+load();marbles.forEach(m=>m.place());stock(+pick('stones'));letters();show();lay(true);stones.forEach(s=>s.el.style.transition='');
 upright.onchange=letters;new ResizeObserver(()=>{lay(true);fitNames()}).observe(board);
 </script></body></html>

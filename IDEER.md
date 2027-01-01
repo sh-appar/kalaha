@@ -8,7 +8,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Kvar att rita in: valet "Ett parti" eller "Bäst av tre" (se Match i tre ronder). Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
 2. **Välja typsnitt.** Skissen lånar Gill Sans, som inte får följa med spelet. Välj inte ett mycket brett typsnitt, för då blir det trångt på små mobiler. Fråga innan något laddas ner.
 3. **Rita regelrutan och vinstrutan** i samma stil. Skissen visar dagens regelruta. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
-4. **Bygga in allt i spelet.**
+4. **Bygga in allt i spelet.** Ta då också bort "Visa antal stenar i groparna" helt, både valet och siffrorna vid de små groparna. Poängen i bona ska vara kvar, och skärmläsare ska fortfarande få antalen upplästa.
 
 Bestämt om startskärmen:
 - KALAHA ligger i de övre groparna. I de nedre ligger så många stenar som man har valt.
@@ -17,7 +17,8 @@ Bestämt om startskärmen:
 - Texterna vid spellägena: Klassiskt "För strategen", Lavin "För våghalsen". Ingen text vid 4 och 6 stenar, efter många förslag.
 - Inga kulor i bokstäverna KALAHA.
 - Vid byte mellan 4 och 6 trillar två stenar ner i varje grop eller plockas bort. De andra ligger still.
-- Spelet minns namnen, antalet stenar och spelläget till nästa gång. Skissen minns även "Visa antal stenar".
+- Spelet minns namnen, antalet stenar och spelläget till nästa gång.
+- "Visa antal stenar" är borttaget och ska inte tillbaka. Siffrorna hjälper för mycket, och valet gjorde startskärmen trång.
 - Efter ett enstaka parti startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
 - "Nytt spel" mitt i ett parti avslutar det först när man trycker på Starta. Till dess går det att gå tillbaka.
 

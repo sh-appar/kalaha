@@ -19,7 +19,7 @@ Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 - Sista stenen i eget bo: extratur från valfri egen grop.
 - Sista stenen i en tom grop: turen är slut. På egen sida med stenar mittemot blir det först stöld.
 - Spelet slutar när en sida är tom. Den som har tom sida får motståndarens kvarvarande stenar, oavsett vem som gjorde sista draget.
-- Antalet stenar i de små groparna är dolt som standard, eftersom siffrorna hjälper för mycket.
+- Antalet stenar i de små groparna visas aldrig och ska inte gå att slå på, eftersom siffrorna hjälper för mycket (beslutat 1 januari 2027). Valet "Visa antal stenar i groparna" finns kvar i dagens spel och tas bort när den nya startskärmen byggs in. Poängen i bona visas alltid, och skärmläsare får antalen upplästa.
 
 ## Regler
 - Nästa steg står under "På gång" i `IDEER.md`. Uppdatera listan när ett steg är klart.

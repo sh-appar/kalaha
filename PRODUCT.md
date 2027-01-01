@@ -24,7 +24,7 @@ Två personer delar en skärm, utan installation, konto eller server. Lavin-läg
 
 ## Capabilities and Constraints
 - Två lägen: Klassiskt (förvalt) och Lavin. 4 eller 6 stenar i varje grop. Reglerna är bestämda av användaren och står i `CLAUDE.md`.
-- Antalet stenar i de små groparna är dolt som standard, eftersom siffrorna hjälper för mycket. Det går att visa.
+- Antalet stenar i de små groparna visas inte, eftersom siffrorna hjälper för mycket. I dagens spel går det att slå på, men det valet tas bort när den nya startskärmen byggs in.
 - Frivilliga spelarnamn, högst 14 tecken, som sparas i webbläsaren. Spelarna turas om att börja.
 - Vanlig HTML, CSS och JavaScript utan byggsteg. Vanliga `<script>`-filer, inte moduler, annars slutar dubbelklick att fungera. Spelet får inte kräva internet.
 - `rules.js` är skild från skärmen så att den kan återanvändas för spel på två enheter.
