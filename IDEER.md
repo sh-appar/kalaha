@@ -3,12 +3,10 @@
 Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## På gång
-**Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
+**Nytt utseende.** Startskärmen är inbyggd i spelet. Skissen `skisser/startskarm.html` ligger kvar tills matchen är byggd, eftersom valet "Ronder" och reglerna om Bäst av tre bara finns där.
 
-1. **Godkänna startskärmen.** Rättad efter granskningen (1 januari 2027), se `skisser/granskning-startskarm.md` för vad som är rättat och vad som väntar med flit. Väntar på användarens ja. Användaren har provat den på sin telefon och tyckte att den kändes rätt bra. Inte testad i Safari och Firefox.
-2. **Bygga in startskärmen i spelet**, med typsnittet Nunito och den nya regeltexten. Ta inte med "Ronder" eller reglerna om Bäst av tre förrän matchen fungerar. Lägg typsnittet som en fil i projektet, tillsammans med dess licenstext. Spara även ronden, så att den finns kvar om sidan laddas om. Ta då också bort "Visa antal stenar i groparna" helt, både valet och siffrorna vid de små groparna. Poängen i bona ska vara kvar, och skärmläsare ska fortfarande få antalen upplästa.
-3. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Regeltexten i skissen är omskriven, och den ersätter dagens i steg 2. Rutans utseende är fortfarande dagens. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
-4. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder).
+1. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Den nya regeltexten är inbyggd, men rutornas utseende är i stort sett det gamla. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
+2. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder).
 
 Bestämt om startskärmen:
 - Typsnittet är Nunito (valt 1 januari 2027), i vanlig och fet stil. Fet stil ska vara 700, annars syns det knappt vilket val som är gjort.
@@ -51,7 +49,7 @@ Från en granskning av vad som ser AI-genererat ut. Inget är beslutat än. För
 
 **Syns mest**
 1. **Rutorna.** Gräddvitt med brunt är en vanlig AI-palett, och "Nytt spel" ser ut som ett inställningsformulär. Startrutan kan bli en del av brädet, till exempel att man väljer 4 eller 6 genom att se stenarna i en grop.
-2. **Eget typsnitt.** Valt: Nunito, gratis och får följa med spelet. Inlagt i skissen, byggs in tillsammans med startskärmen (se På gång).
+2. **Eget typsnitt.** Valt: Nunito, gratis och får följa med spelet. Inbyggt i spelet.
 3. **Mindre glöd.** Fyra saker visar samtidigt vems tur det är: ringar runt groparna, lysande kant, färgad namnskylt och "Din tur". Behåll den pulserande kanten och namnskylten, och tona ner ringarna.
 
 **Syns en del**
@@ -100,6 +98,8 @@ Kulorna, träet och bakgrunden hör ihop med temana (se Teman med egen bakgrund)
 - Prova i Safari på iPhone och i Firefox. Provat och fungerar bra: Chrome på Samsung Galaxy S25 FE (31 december 2026).
 
 ## Klart
+- Ny startskärm på själva brädet, med egen logga, egna poängsiffror, typsnittet Nunito och ny regeltext. Valet "Visa antal stenar" är borttaget.
+- Ronden finns kvar om sidan laddas om eller stängs.
 - Final: när en sida är tom faller bokstäverna R-U-B-B-E-T ner i de tomma groparna, innan de sista stenarna flyger till boet.
 - Senaste draget markeras: streckad ring där det började, hel ring där sista stenen hamnade.
 - Tydligare turbyte: brädets kant glöder på den sida som ska spela.

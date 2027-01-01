@@ -1,15 +1,16 @@
 /*
- * Allt som syns och händer på skärmen. Reglerna finns i rules.js.
+ * Allt som syns och händer på skärmen. Reglerna finns i rules.js,
+ * loggans och siffrornas former i glyphs.js.
  *
+ * Sidan har två lägen: startskärmen (#page.start) och spelet (#page.play).
  * Alla drag går genom performMove(pit). I version 2 kan ett drag som kommer
  * från en annan enhet skickas in där på samma sätt som ett klick.
  */
 (function () {
   "use strict";
   const R = window.KalahaRules;
+  const G = window.KalahaGlyphs;
   const $ = (id) => document.getElementById(id);
-  const DEFAULT_NAMES = ["Spelare 1", "Spelare 2"];
-  const names = loadNames();
   const MODE_NAMES = { classic: "Klassiskt", avalanche: "Lavin" };
   const GLASS = ["#c5304a", "#e0912a", "#2c9a69", "#3b6fd4", "#8c57c4", "#dcd8cc"];
 
@@ -35,18 +36,30 @@
     while (fastest > 15 && total() > MAX_MOVE) fastest -= 5;
   }
 
+  const page = $("page");
   const board = $("board");
   const layer = $("stones");
   const cells = [];
+  const fields = [0, 1].map((p) => document.querySelector(`.who[data-p="${p}"] input`));
+  const tags = [0, 1].map((p) => document.querySelector(`.who[data-p="${p}"] .tag`));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const upright = matchMedia("(max-aspect-ratio: 9/10), (max-width: 640px) and (orientation: portrait)");
 
-  let game;
-  let piles; // piles[grop] = stenarna (element) som ligger där på skärmen
+  let game = null; // ronden som pågår, eller null
+  let pending = null; // läget efter draget som just nu visas på skärmen
+  let starter = 0; // vem som började den här ronden
+  let lastStarter = 1; // vem som började den senaste ronden där någon gjorde ett drag
+  let last = null; // [från, till] för senaste draget
+  let stones = []; // alla stenar (element) på brädet
+  let perPit = 0; // hur många stenar per grop som ligger framme
+  let piles = []; // piles[grop] = stenarna som ligger där
   let busy = false;
-  let round = 0; // ökar vid nytt spel, så att pågående animationer avbryts
-  let starter = 0;
-  let started = false; // har någon gjort ett drag?
+  let round = 0; // ökar när ronden lämnas, så att pågående animationer avbryts
 
-  // Väntar, men avbryter hela draget om ett nytt spel har startats under tiden.
+  const playing = () => page.classList.contains("play");
+  const ongoing = () => game !== null && !game.over;
+
+  // Väntar, men avbryter hela draget om ronden har lämnats under tiden.
   const CANCELLED = Symbol("avbrutet");
   // Räknar från när förra väntan skulle ha tagit slut, så att små
   // förseningar inte läggs ihop under långa drag.
@@ -60,57 +73,82 @@
     );
   }
 
+  const say = (text) => { $("live").textContent = text; };
+  const glyph = (c) => `<svg class="g" viewBox="0 0 100 100" aria-hidden="true">${G[c].map((d) => `<path d="${d}"/>`).join("")}</svg>`;
+  const picked = (name) => document.querySelector(`input[name=${name}]:checked`).value;
+
   /* ---------- Spelarnas namn ---------- */
 
-  // Tomt eller ogiltigt namn ger "Spelare 1" eller "Spelare 2".
-  function cleanName(text, player) {
-    return String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 14).trim() || DEFAULT_NAMES[player];
-  }
-
-  // Namnen sparas i webbläsaren. Går inte det fungerar spelet ändå.
-  function loadNames() {
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem("kalaha-names")); } catch { /* inget sparat */ }
-    return [0, 1].map((p) => cleanName(saved?.[p], p));
-  }
-
-  function setNames(chosen) {
-    chosen.forEach((name, p) => { names[p] = cleanName(name, p); });
-    try { localStorage.setItem("kalaha-names", JSON.stringify(names)); } catch { /* går inte att spara */ }
-  }
-
-  function showNames() {
-    document.querySelectorAll(".player strong, .bowl span").forEach((el) => {
-      el.textContent = names[el.parentElement.dataset.player];
-    });
-  }
-
+  const tidy = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 14).trim();
+  const nameOf = (p) => tidy(fields[p].value) || `Spelare ${p + 1}`;
+  // Heter båda likadant läggs färgen till.
+  const hue = (p) => (nameOf(0).toLowerCase() === nameOf(1).toLowerCase() ? [" (gul)", " (blå)"][p] : "");
+  const who = (p) => nameOf(p) + hue(p);
   // Annas, Lukas, Spelare 1:s
-  const whose = (name) => (/[sxz]$/i.test(name) ? name : /\p{L}$/u.test(name) ? name + "s" : name + ":s");
+  const genitive = (name) => (/[sxz]$/i.test(name) ? name : /\p{L}$/u.test(name) ? name + "s" : name + ":s");
+  const whose = (p) => genitive(nameOf(p)) + hue(p);
 
   const stenar = (n) => n + (n === 1 ? " sten" : " stenar");
+
+  /* ---------- Det som sparas i webbläsaren ---------- */
+
+  // Namn, val och ronden som pågår. Går det inte att spara fungerar spelet ändå.
+  const KEY = "kalaha";
+
+  function save() {
+    const state = pending || game;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        names: fields.map((f) => f.value),
+        stones: picked("stones"),
+        mode: picked("mode"),
+        lastStarter,
+        round: state && !state.over ? { state, starter, last } : null,
+      }));
+    } catch { /* går inte att spara */ }
+  }
+
+  function load() {
+    const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+    const saved = read(KEY);
+    const names = saved?.names ?? read("kalaha-names"); // det senare är från förra versionen
+    fields.forEach((f, p) => { f.value = tidy(names?.[p]); });
+    if (!saved) return;
+    if (saved.lastStarter === 0) lastStarter = 0;
+    for (const name of ["stones", "mode"]) {
+      document.querySelectorAll(`input[name=${name}]`).forEach((r) => { if (r.value === saved[name]) r.checked = true; });
+    }
+    if (!sound(saved.round?.state)) return;
+    const { mode, stones, pits, current } = saved.round.state;
+    game = { mode, stones, pits, current, over: false, winner: null };
+    starter = saved.round.starter === 1 ? 1 : 0;
+    const isPit = (pit) => Number.isInteger(pit) && pit >= 0 && pit < 14;
+    last = Array.isArray(saved.round.last) && saved.round.last.every(isPit) ? saved.round.last : null;
+  }
+
+  // Är den sparade ronden hel och går att spela vidare?
+  function sound(s) {
+    return Boolean(s) && R.MODES.includes(s.mode) && R.STONE_OPTIONS.includes(s.stones) && (s.current === 0 || s.current === 1) &&
+      Array.isArray(s.pits) && s.pits.length === 14 && s.pits.every((n) => Number.isInteger(n) && n >= 0) &&
+      s.pits.reduce((a, b) => a + b, 0) === s.stones * 12 && [0, 1].every((p) => R.pitsOf(p).some((i) => s.pits[i] > 0));
+  }
 
   /* ---------- Brädet ---------- */
 
   function buildBoard() {
-    const order = [13, 12, 11, 10, 9, 8, 7, 0, 1, 2, 3, 4, 5, 6];
-    for (const pit of order) {
+    for (const pit of [13, 12, 11, 10, 9, 8, 7, 0, 1, 2, 3, 4, 5, 6]) {
       const owner = R.ownerOf(pit);
       const store = R.isStore(pit);
       const cell = document.createElement(store ? "div" : "button");
       cell.className = store ? "cell store" : "cell";
       cell.dataset.owner = owner;
       cell.dataset.pit = pit;
-      const pos = store
-        ? { col: pit === 6 ? 8 : 1, row: "1 / 3", mCol: "1 / 3", mRow: pit === 6 ? 1 : 8 }
-        : owner === 0
-          ? { col: pit + 2, row: 2, mCol: 2, mRow: 7 - pit }
-          : { col: 14 - pit, row: 1, mCol: 1, mRow: pit - 5 };
-      cell.style.setProperty("--col", pos.col);
-      cell.style.setProperty("--row", pos.row);
-      cell.style.setProperty("--m-col", pos.mCol);
-      cell.style.setProperty("--m-row", pos.mRow);
-      cell.innerHTML = '<span class="count"></span><span class="well"></span>';
+      // Kolumn och rad på bredden (--c, --r) och på höjden (--mc, --mr).
+      const spot = store
+        ? [pit === 6 ? 8 : 1, "1 / 3", "1 / 3", pit === 6 ? 1 : 8]
+        : owner === 0 ? [pit + 2, 2, 2, 7 - pit] : [14 - pit, 1, 1, pit - 5];
+      ["--c", "--r", "--mc", "--mr"].forEach((name, i) => cell.style.setProperty(name, spot[i]));
+      cell.innerHTML = '<span class="well"></span>' + (store ? '<span class="num"></span>' : "");
       if (store) cell.setAttribute("role", "img");
       else {
         cell.type = "button";
@@ -121,20 +159,28 @@
     }
   }
 
+  function showScore(store, count) {
+    const num = cells[store].querySelector(".num");
+    if (num.dataset.n === String(count)) return;
+    num.dataset.n = count;
+    num.innerHTML = [...String(count)].map(glyph).join("");
+  }
+
+  // Skålens mitt och storlek. Påverkas inte av att den växer under muspekaren.
   function wellBox(pit) {
-    const b = layer.getBoundingClientRect();
-    const w = cells[pit].querySelector(".well");
-    const r = w.getBoundingClientRect(); // mitten är rätt även när gropen växer under muspekaren
+    const cell = cells[pit];
+    const w = cell.querySelector(".well");
     return {
-      x: r.left + r.width / 2 - b.left,
-      y: r.top + r.height / 2 - b.top,
+      x: cell.offsetLeft + w.offsetLeft + w.offsetWidth / 2,
+      y: cell.offsetTop + w.offsetTop + w.offsetHeight / 2,
       w: w.offsetWidth,
       h: w.offsetHeight,
     };
   }
 
+  const at = ([x, y], scale, lift = 0) => `translate(${x.toFixed(1)}px, ${(y - lift).toFixed(1)}px) scale(${scale.toFixed(3)})`;
   function place(stone, x, y, scale) {
-    stone.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(scale * stone.size).toFixed(3)})`;
+    stone.style.transform = at([x, y], scale * stone.size);
   }
 
   // Platser för n stenar i en grop, mätt i gropens bredd. Upp till 19 stenar
@@ -181,32 +227,33 @@
     return points;
   }
 
-  function arrange(pit, count = piles[pit].length) {
+  // Så ligger stenarna när en rond börjar. De fyra första ligger likadant
+  // oavsett om man väljer 4 eller 6, så att bara de nya rör sig.
+  const DEALT = [[-.11, -.1], [.11, -.08], [.08, .13], [-.13, .11], [.3, .03], [-.02, .32]];
+
+  // Var varje sten i gropen ska ligga.
+  function targets(pit) {
     const box = wellBox(pit);
     const pile = piles[pit];
-    if (!R.isStore(pit)) {
-      const [cos, sin] = [Math.cos(pit * 1.7), Math.sin(pit * 1.7)]; // olika vridning per grop
-      scattered(pile).forEach(([x, y], i) => {
-        if (pile[i]) place(pile[i], box.x + (x * cos - y * sin) * box.w, box.y + (x * sin + y * cos) * box.w, 1);
+    if (R.isStore(pit)) {
+      // I bona sprids stenarna i en spiral, tätare ju fler de är.
+      const spread = Math.max(pile.length, 26);
+      return pile.map((_, i) => {
+        const r = Math.sqrt((i + 0.35) / spread);
+        const angle = i * 2.39996 + pit;
+        return [box.x + Math.cos(angle) * r * box.w * 0.36, box.y + Math.sin(angle) * r * box.h * 0.38];
       });
     }
-    // I bona sprids stenarna i en spiral, tätare ju fler de är.
-    const spread = Math.max(pile.length, 26);
-    if (R.isStore(pit)) pile.forEach((stone, i) => {
-      const r = Math.sqrt((i + 0.35) / spread);
-      const angle = i * 2.39996 + pit;
-      place(stone, box.x + Math.cos(angle) * r * box.w * 0.36, box.y + Math.sin(angle) * r * box.h * 0.38, 1);
-    });
-    cells[pit].querySelector(".count").textContent = count;
+    const points = pile.dealt === pile.length
+      ? pile.map((stone, i) => DEALT[i].map((v, axis) => v + stone.nudge[axis] * 0.025))
+      : scattered(pile);
+    const [cos, sin] = [Math.cos(pit * 1.7), Math.sin(pit * 1.7)]; // olika vridning per grop
+    return points.map(([x, y]) => [box.x + (x * cos - y * sin) * box.w, box.y + (x * sin + y * cos) * box.w]);
   }
 
-  function arrangeAll(instant) {
-    layer.classList.toggle("instant", instant);
-    for (let pit = 0; pit < 14; pit++) arrange(pit);
-    if (instant) {
-      layer.getBoundingClientRect();
-      layer.classList.remove("instant");
-    }
+  function arrange(pit, count = piles[pit].length) {
+    targets(pit).forEach(([x, y], i) => { if (piles[pit][i]) place(piles[pit][i], x, y, 1); });
+    if (R.isStore(pit)) showScore(pit, count);
   }
 
   // Handfull stenar som hålls ovanför en grop.
@@ -220,26 +267,215 @@
     });
   }
 
-  function updateTurn() {
-    const legal = busy ? [] : R.legalMoves(game);
+  /* ---------- Stenarna på startskärmen ---------- */
+
+  // Stenarna ligger i ordning: varannan hör till nedre raden och ligger där
+  // redan på startskärmen, så att man ser vad man har valt. Resten väntar i
+  // bona tills ronden startar.
+  function deal() {
+    const dealt = Array.from({ length: 14 }, () => []);
+    stones.forEach((stone, i) => {
+      const column = (i >> 1) % 6;
+      dealt[i % 2 ? 12 - column : column].push(stone);
+    });
+    dealt.forEach((pile, pit) => { if (!R.isStore(pit)) pile.dealt = pile.length; });
+    return dealt;
+  }
+
+  function waitingSpot(i) {
+    const k = i >> 1;
+    const cell = cells[k % 2 ? 13 : 6];
+    const j = k >> 1;
+    const r = Math.sqrt((j + 0.35) / 26);
+    const angle = j * 2.39996 + (k % 2);
+    return [
+      cell.offsetLeft + cell.offsetWidth * (0.5 + Math.cos(angle) * r * 0.37),
+      cell.offsetTop + cell.offsetHeight * (0.5 + Math.sin(angle) * r * 0.39),
+    ];
+  }
+
+  // Lägger alla stenar där de hör hemma i det läge sidan är i.
+  function lay(instant) {
+    layer.classList.toggle("instant", instant);
+    if (playing()) for (let pit = 0; pit < 14; pit++) arrange(pit);
+    else {
+      const real = piles;
+      piles = deal();
+      R.pitsOf(0).forEach((pit) => arrange(pit));
+      piles = real;
+      stones.forEach((stone, i) => { if (i % 2) place(stone, ...waitingSpot(i), 1); });
+    }
+    if (instant) {
+      layer.getBoundingClientRect();
+      layer.classList.remove("instant");
+    }
+  }
+
+  // Ändrar antalet stenar på brädet. De som redan ligger där rör sig inte.
+  // Ger tillbaka de nya stenarna, som sedan kan trilla ner med drop().
+  function stock(count) {
+    perPit = count;
+    for (const stone of stones.splice(count * 12)) {
+      if (calm.matches) { stone.remove(); continue; }
+      stone.animate(
+        [{}, { translate: `0 ${cells[0].offsetWidth * -0.22}px`, opacity: 0 }],
+        { duration: 160, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" }
+      ).onfinish = () => stone.remove();
+    }
+    const fresh = [];
+    while (stones.length < count * 12) {
+      const i = stones.length;
+      const stone = document.createElement("div");
+      stone.className = "stone glass";
+      stone.size = 0.9 + Math.random() * 0.12;
+      const turn = Math.random() * Math.PI * 2;
+      const far = Math.sqrt(Math.random());
+      stone.nudge = [Math.cos(turn) * far, Math.sin(turn) * far];
+      stone.style.transition = "none"; // tas bort i drop()
+      stone.style.setProperty("--g", GLASS[(i * 5 + Math.floor(i / 12)) % GLASS.length]);
+      stones.push(stone);
+      fresh.push([stone, i]);
+      layer.append(stone);
+    }
+    return fresh;
+  }
+
+  function drop(fresh) {
+    layer.getBoundingClientRect();
+    const up = cells[0].offsetWidth;
+    for (const [stone, i] of fresh) {
+      stone.style.transition = "";
+      if (calm.matches) continue;
+      const k = i >> 1;
+      const fall = "cubic-bezier(.5, 0, .9, .5)";
+      stone.animate([
+        { translate: `0 ${-up * 0.5}px`, opacity: 0, easing: fall },
+        { translate: `0 ${-up * 0.35}px`, opacity: 1, offset: 0.2, easing: fall },
+        { translate: "0 0", offset: 0.55, easing: "cubic-bezier(.1, .7, .5, 1)" },
+        { translate: `0 ${-up * 0.06}px`, offset: 0.76, easing: "cubic-bezier(.5, 0, .9, .4)" },
+        { translate: "0 0" },
+      ], { duration: 360, delay: (k % 6) * 22 + (Math.floor(k / 6) % 2) * 55, fill: "backwards" });
+    }
+  }
+
+  // Fördelar stenarna efter hur ronden ser ut just nu.
+  function setPiles() {
+    let i = 0;
+    piles = game.pits.map((count) => stones.slice(i, (i += count)));
+  }
+
+  // Starten: så länge tar den, och så dags lyfter sten nummer k.
+  const LEAD = 60;
+  const SPREAD = 430;
+  const FLIGHT = 600;
+  const leaves = (k) => LEAD + (k * SPREAD) / (perPit * 6);
+
+  // Stenarna hoppar ur bona, landar i de övre groparna och studsar till.
+  function pour() {
+    const pit = cells[0].offsetWidth;
+    for (const to of R.pitsOf(1)) targets(to).forEach((b, nr) => {
+      const stone = piles[to][nr];
+      const i = stones.indexOf(stone);
+      const a = waitingSpot(i);
+      const z = stone.size;
+      const mid = [(a[0] + b[0]) / 2, Math.min(a[1], b[1])];
+      stone.style.zIndex = 2;
+      stone.animate([
+        { transform: at(a, z), easing: "cubic-bezier(.2, .7, .5, 1)" },
+        { transform: at(mid, z * 1.3, pit * 0.75), offset: 0.34, easing: "cubic-bezier(.5, 0, .9, .5)" },
+        { transform: at(b, z), offset: 0.62, easing: "cubic-bezier(.1, .7, .5, 1)" },
+        { transform: at(b, z * 1.05, pit * 0.16), offset: 0.8, easing: "cubic-bezier(.5, 0, .9, .4)" },
+        { transform: at(b, z) },
+      ], { duration: FLIGHT, delay: leaves(i >> 1), fill: "backwards" }).onfinish = () => { stone.style.zIndex = ""; };
+    });
+  }
+
+  // KALAHA i övre raden. Läses från vänster, eller uppifrån när brädet står på
+  // höjden. Varje bokstav slås bort av stenen som landar på den (--d).
+  function drawTitle() {
+    board.querySelectorAll(".title-letter").forEach((letter) => letter.remove());
+    const row = R.pitsOf(1);
+    (upright.matches ? row : row.reverse()).forEach((pit, i) => {
+      const letter = document.createElement("span");
+      letter.className = "title-letter";
+      letter.style.setProperty("--d", `${Math.round(leaves(12 - pit) + FLIGHT * 0.5)}ms`);
+      letter.innerHTML = glyph("KALAHA"[i]);
+      cells[pit].append(letter);
+    });
+  }
+
+  /* ---------- Vems tur det är ---------- */
+
+  // Namn som inte får plats krymper i stället för att kapas.
+  function fit(el, room, need) {
+    el.style.removeProperty("--fit");
+    const [have, want] = [room(), need()];
+    if (want <= have) return;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    el.style.setProperty("--fit", `${Math.max(11, Math.floor(((size * have) / want) * 10) / 10 - 0.2)}px`);
+  }
+
+  const ruler = document.createElement("canvas").getContext("2d");
+  function fitNames() {
+    for (const field of fields) {
+      if (!field.offsetWidth) continue;
+      fit(field, () => field.clientWidth - 2, () => {
+        const s = getComputedStyle(field);
+        ruler.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        return ruler.measureText(field.value).width;
+      });
+    }
+    for (const tag of tags) {
+      const [name, turn] = [tag.querySelector("b"), tag.querySelector("i")];
+      if (!name || !tag.offsetWidth) continue;
+      if (turn) {
+        // "Din tur" visas bara när hela namnet får plats intill.
+        turn.hidden = false;
+        name.style.removeProperty("--fit");
+        turn.hidden = tag.scrollWidth > tag.parentElement.clientWidth || tag.scrollWidth > tag.clientWidth + 1;
+      }
+      fit(name, () => tag.parentElement.clientWidth - (tag.scrollWidth - name.offsetWidth), () => name.offsetWidth);
+    }
+  }
+
+  const bold = (text) => Object.assign(document.createElement("b"), { textContent: text });
+
+  function showTags(active) {
+    tags.forEach((tag, p) => {
+      tag.replaceChildren(bold(nameOf(p)));
+      tag.classList.toggle("on", p === active);
+      if (p === active) tag.insertAdjacentHTML("beforeend", " <i>Din tur</i>");
+    });
+    fitNames();
+  }
+
+  // Uppdaterar allt som beror på vems tur det är, i båda lägena.
+  function refresh() {
+    const play = playing();
+    const next = 1 - lastStarter;
+    const turn = !play ? next : game.over ? null : game.current;
+    const legal = play && !busy ? R.legalMoves(game) : [];
+    board.dataset.turn = turn ?? ""; // brädets kant glöder på den sidan
+    if (turn !== null) page.style.setProperty("--turn", `var(--p${turn})`);
+    board.inert = !play;
     cells.forEach((cell, pit) => {
-      const n = game.pits[pit];
-      const owner = names[R.ownerOf(pit)];
+      const count = play ? game.pits[pit] : 0;
       if (R.isStore(pit)) {
-        cell.setAttribute("aria-label", `${whose(owner)} bo, ${stenar(n)}`);
+        cell.setAttribute("aria-label", `${whose(R.ownerOf(pit))} bo, ${stenar(count)}`);
         return;
       }
       const playable = legal.includes(pit);
       cell.classList.toggle("playable", playable);
       cell.setAttribute("aria-disabled", String(!playable));
-      cell.setAttribute("aria-label", `${owner}, grop ${(pit % 7) + 1}, ${stenar(n)}`);
+      cell.tabIndex = playable ? 0 : -1;
+      cell.setAttribute("aria-label", `${who(R.ownerOf(pit))}, grop ${(pit % 7) + 1}, ${stenar(count)}`);
     });
-    board.dataset.turn = game.over ? "" : game.current; // brädets kant glöder på den sidan
-    document.querySelectorAll(".player").forEach((el) => {
-      const active = !game.over && Number(el.dataset.player) === game.current;
-      el.classList.toggle("active", active);
-      el.querySelector(".turn").textContent = active ? "Din tur" : "";
-    });
+    showTags(turn);
+    $("first").replaceChildren(bold(who(next)), " börjar");
+    if (ongoing()) $("first").insertAdjacentHTML("beforeend", "<span>Ronden ni spelar nu avslutas då.</span>");
+    $("back").hidden = !ongoing();
+    page.classList.toggle("resume", ongoing());
+    if (game) $("word").querySelector("i").textContent = MODE_NAMES[game.mode];
   }
 
   // Markerar gropen som spelades och var sista stenen hamnade.
@@ -250,8 +486,6 @@
     });
   }
 
-  const say = (text) => { $("live").textContent = text; };
-
   function showBanner(text, player) {
     const banner = $("banner");
     banner.textContent = text;
@@ -261,67 +495,147 @@
     banner.classList.add("show");
   }
 
-  /* ---------- Spelets gång ---------- */
+  /* ---------- Mellan startskärmen och spelet ---------- */
 
-  function newGame({ stones = 4, mode = "classic", showCounts = false } = {}) {
-    round++;
+  let moving;
+  let opening = 0; // timer medan stenarna hoppar på plats, annars 0
+
+  // Byter läge. Brädet glider från sin gamla plats och storlek.
+  function go(to, { pouring = false, glide = true } = {}) {
+    const from = board.getBoundingClientRect();
+    clearTimeout(opening);
+    opening = 0;
     busy = false;
-    if (started) starter = 1 - starter; // turas om att börja
-    started = false;
-    game = R.createGame({ stones, starter, mode });
-    showNames();
-    $("mode-name").textContent = MODE_NAMES[mode];
-    $("banner").classList.remove("show");
-    cells.forEach((c) => c.classList.remove("just-stolen", "relay"));
-    markLastMove();
-    endFinale();
-    board.classList.toggle("show-counts", showCounts);
-    layer.replaceChildren();
-    layer.style.removeProperty("--move");
-    let n = 0;
-    piles = game.pits.map((count) =>
-      Array.from({ length: count }, () => {
-        const stone = document.createElement("div");
-        stone.className = "stone";
-        stone.size = 0.9 + Math.random() * 0.12;
-        const turn = Math.random() * Math.PI * 2;
-        const far = Math.sqrt(Math.random());
-        stone.nudge = [Math.cos(turn) * far, Math.sin(turn) * far];
-        stone.style.setProperty("--glass", GLASS[(n * 5 + Math.floor(n / 6)) % GLASS.length]);
-        n++;
-        layer.append(stone);
-        return stone;
-      })
-    );
-    arrangeAll(true);
-    updateTurn();
-    say(`Nytt spel, ${MODE_NAMES[mode]}. ${names[starter]} börjar.`);
+    for (const stone of stones) {
+      stone.getAnimations().forEach((a) => a.cancel());
+      stone.style.zIndex = "";
+    }
+    board.classList.toggle("still", to === "play" && !pouring); // bona byter storlek direkt
+    page.classList.remove("start", "play");
+    page.classList.add(to);
+    const animated = pouring && !calm.matches;
+    busy = animated; // brädet är låst tills stenarna har landat
+    refresh();
+    const now = board.getBoundingClientRect();
+    if (glide && !calm.matches) {
+      const root = document.documentElement;
+      root.classList.add("moving");
+      clearTimeout(moving);
+      moving = setTimeout(() => root.classList.remove("moving"), 600);
+      board.animate([
+        { transform: `translate(${from.left - now.left}px, ${from.top - now.top}px) scale(${from.height / now.height})` },
+        { transform: "none" },
+      ], { duration: 450, easing: "cubic-bezier(.2, .8, .25, 1)" });
+    }
+    lay(true);
+    board.classList.remove("still");
+    if (animated) {
+      pour();
+      opening = setTimeout(() => { opening = 0; busy = false; refresh(); focusPit(); }, LEAD + SPREAD + FLIGHT);
+    }
+    scrollTo(0, 0);
   }
 
+  // Flyttar fokus till första spelbara gropen, om det inte är någon annanstans.
+  function focusPit(force) {
+    const active = document.activeElement;
+    if (!force && active !== document.body && !board.contains(active)) return;
+    if (active?.classList.contains("playable")) return;
+    const first = R.legalMoves(game)[0];
+    if (first !== undefined) cells[first].focus({ preventScroll: true });
+  }
+
+  function start() {
+    starter = 1 - lastStarter;
+    game = R.createGame({ stones: Number(picked("stones")), starter, mode: picked("mode") });
+    last = null;
+    piles = deal();
+    markLastMove();
+    drawTitle();
+    save();
+    go("play", { pouring: true });
+    focusPit(true);
+    say(`Ny rond, ${MODE_NAMES[game.mode]}. ${who(starter)} börjar.`);
+  }
+
+  function back() {
+    if (!ongoing()) return;
+    const fresh = perPit === game.stones ? [] : stock(game.stones);
+    // Har antalet ändrats på startskärmen kan stenar i högarna vara utbytta.
+    const present = new Set(stones);
+    if (piles.flat().length !== stones.length || piles.flat().some((stone) => !present.has(stone))) setPiles();
+    go("play");
+    drop(fresh);
+    focusPit(true);
+    say(`Ronden fortsätter. ${whose(game.current)} tur.`);
+  }
+
+  // Lämnar spelet. Ett drag som pågår räknas som gjort.
+  function leave() {
+    if (pending) {
+      round++;
+      game = pending;
+      pending = null;
+      busy = false;
+      tidyBoard();
+      setPiles();
+      if (game.over) {
+        refresh();
+        lay(true);
+        showResult();
+        return;
+      }
+    }
+    if (game.over) game = null;
+    const wanted = Number(picked("stones"));
+    const fresh = perPit === wanted ? [] : stock(wanted);
+    markLastMove(...(last ?? []));
+    go("start");
+    drop(fresh);
+    say("");
+    (ongoing() ? $("back") : $("go")).focus({ preventScroll: true });
+  }
+
+  // Tar bort allt som ett avbrutet drag kan ha lämnat efter sig.
+  function tidyBoard() {
+    $("banner").classList.remove("show");
+    cells.forEach((cell) => cell.classList.remove("just-stolen", "relay"));
+    endFinale();
+    stones.forEach((stone) => stone.classList.remove("held"));
+    layer.style.removeProperty("--move");
+  }
+
+  /* ---------- Spelets gång ---------- */
+
   async function performMove(pit) {
-    if (busy || !R.legalMoves(game).includes(pit)) return;
+    if (busy || !playing() || !R.legalMoves(game).includes(pit)) return;
     const result = R.play(game, pit);
     busy = true;
-    started = true;
+    pending = result.state;
+    lastStarter = starter; // nästa rond börjar den andra
+    last = [pit, result.events.filter((e) => e.type === "sow").pop().pit];
+    save(); // laddas sidan om mitt i draget är det ändå gjort
     sown = 0;
     due = 0;
     markLastMove();
     setTopSpeed(result.events);
-    updateTurn();
+    refresh();
     try {
       for (const event of result.events) await animate[event.type](event);
     } catch (reason) {
       if (reason === CANCELLED) return;
       throw reason;
     }
-    game = result.state;
+    game = pending;
+    pending = null;
     busy = false;
-    markLastMove(pit, result.events.filter((e) => e.type === "sow").pop().pit);
-    updateTurn();
+    markLastMove(...last);
+    refresh();
     if (game.over) showResult();
     else {
+      focusPit();
       const extra = result.events.some((e) => e.type === "extra");
-      say(extra ? `Extratur! ${names[game.current]} spelar igen.` : `${whose(names[game.current])} tur.`);
+      say(extra ? `Extratur! ${who(game.current)} spelar igen.` : `${whose(game.current)} tur.`);
     }
   }
 
@@ -333,12 +647,9 @@
   function startFinale(player, from, store, text) {
     $("finale").textContent = text;
     $("finale").dataset.player = player;
-    board.style.setProperty("--turn", `var(--p${player})`);
+    page.style.setProperty("--turn", `var(--p${player})`);
     board.dataset.turn = player;
-    document.querySelectorAll(".player").forEach((el) => {
-      el.classList.remove("active");
-      el.querySelector(".turn").textContent = "";
-    });
+    showTags(null);
     for (const pit of from) {
       cells[pit].classList.add("prize");
       piles[pit].forEach((stone, i) => {
@@ -390,14 +701,13 @@
     for (const pit of from) {
       while (piles[pit].length) {
         const stone = piles[pit].pop();
-        cells[pit].querySelector(".count").textContent = piles[pit].length;
         piles[store].push(stone);
         stone.classList.remove("eager");
         stone.classList.add("held");
         arrange(store, landed);
         setTimeout(() => {
           stone.classList.remove("held");
-          if (mine === round) cells[store].querySelector(".count").textContent = ++landed;
+          if (mine === round) showScore(store, ++landed);
         }, flight);
         await wait(gap);
       }
@@ -440,14 +750,14 @@
       await wait(200);
       from.forEach((pit) => cells[pit].classList.add("just-stolen"));
       showBanner("Stöld!", player);
-      say(`Stöld! ${names[player]} tar ${stenar(count)}.`);
+      say(`Stöld! ${who(player)} tar ${stenar(count)}.`);
       await wait(750);
       from.forEach((pit) => cells[pit].classList.remove("just-stolen"));
       await moveToStore(from, store);
     },
     async sweep({ player, from, store, count }) {
       await wait(400);
-      const text = `${names[player]} tar ${whose(names[1 - player])} ${count === 1 ? "sista sten" : `${count} sista stenar`}`;
+      const text = `${who(player)} tar ${whose(1 - player)} ${count === 1 ? "sista sten" : `${count} sista stenar`}`;
       say(`${text}.`);
       startFinale(player, from, store, text);
       await wait(2300);
@@ -469,11 +779,12 @@
   function showResult() {
     const [a, b] = [game.pits[6], game.pits[13]];
     const draw = game.winner === "draw";
-    $("end-title").textContent = draw ? "Oavgjort!" : `${names[game.winner]} vinner!`;
+    $("end-title").textContent = draw ? "Oavgjort!" : `${who(game.winner)} vinner!`;
     $("end-note").textContent = verdict(a, b);
-    $("end-score").setAttribute("aria-label", `${names[0]}: ${stenar(a)}. ${names[1]}: ${stenar(b)}.`);
+    $("end-score").setAttribute("aria-label", `${who(0)}: ${stenar(a)}. ${who(1)}: ${stenar(b)}.`);
+    document.querySelectorAll(".bowl span").forEach((el, p) => { el.textContent = nameOf(p); });
     $("end-card").dataset.winner = game.winner;
-    say(`Spelet är slut. ${$("end-title").textContent}`);
+    say(`Ronden är slut. ${$("end-title").textContent}`);
     document.querySelectorAll("dialog[open]").forEach((d) => d.close("cancel"));
     $("end-dialog").returnValue = "";
     $("end-dialog").showModal();
@@ -486,7 +797,7 @@
     const share = diff / (a + b);
     if (diff === 0) return "Ni samlade lika många stenar.";
     if (diff === 2) return "Med minsta möjliga marginal!";
-    if (share <= 0.17) return "En jämn match.";
+    if (share <= 0.17) return "En jämn rond.";
     if (share <= 0.5) return "En klar seger.";
     return "Total utklassning!";
   }
@@ -496,7 +807,6 @@
   let frame = 0;
   function celebrate(scores, draw) {
     cancelAnimationFrame(frame);
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const bowls = [...document.querySelectorAll("#end-score .bowl")];
     const most = Math.max(...scores);
     const canvas = $("rain");
@@ -513,8 +823,8 @@
       bowl.querySelector("b").textContent = Math.min(scores[p], Math.round(most * part));
       bowl.classList.toggle("won", part === 1 && !draw && scores[p] === most);
     });
-    showScores(calm ? 1 : 0);
-    if (calm) return;
+    showScores(calm.matches ? 1 : 0);
+    if (calm.matches) return;
 
     const size = Math.max(9, Math.min(16, width / 60)); // kulans radie
     const balls = draw ? [] : Array.from({ length: Math.round(Math.min(90, 30 + width / 20)) }, (_, i) => ({
@@ -575,54 +885,115 @@
     return image;
   }
 
-  const nameFields = [$("name-0"), $("name-1")];
-
-  function showStarter() {
-    const next = started ? 1 - starter : starter;
-    $("new-starter").textContent = `${cleanName(nameFields[next].value, next)} börjar.`;
-  }
-  nameFields.forEach((field) => field.addEventListener("input", showStarter));
-
-  function askNewGame(first) {
-    const inProgress = started && !game.over;
-    $("new-warning").hidden = !inProgress;
-    $("new-cancel").hidden = first === true;
-    nameFields.forEach((field, p) => { field.value = names[p] === DEFAULT_NAMES[p] ? "" : names[p]; });
-    showStarter();
-    const dialog = $("new-dialog");
-    dialog.returnValue = "";
-    dialog.showModal();
-    dialog.querySelector("input:checked").focus();
-  }
-
-  $("open-new").addEventListener("click", () => askNewGame());
-  $("open-rules").addEventListener("click", () => {
-    $("rules-dialog").showModal();
-    $("rules-dialog").scrollTop = 0; // börja uppifrån även när rutan är längre än skärmen
-  });
-  $("new-dialog").addEventListener("close", (e) => {
-    if (e.target.returnValue === "start") {
-      const chosen = (name) => e.target.querySelector(`input[name=${name}]:checked`).value;
-      setNames(nameFields.map((field) => field.value));
-      newGame({ stones: Number(chosen("stones")), mode: chosen("mode"), showCounts: $("show-counts").checked });
-    }
-  });
   $("end-dialog").addEventListener("close", (e) => {
     cancelAnimationFrame(frame);
-    if (e.target.returnValue === "again") askNewGame();
+    if (e.target.returnValue === "again") leave();
   });
 
-  /* ---------- Start ---------- */
+  const rules = $("rules-dialog");
+  $("rules").addEventListener("click", () => {
+    rules.showModal();
+    $("rules-text").scrollTop = 0;
+  });
+  // Stängs av ett klick som både börjar och slutar utanför rutan.
+  let outside = false;
+  rules.addEventListener("pointerdown", (e) => { outside = e.target === rules; });
+  rules.addEventListener("click", (e) => { if (outside && e.target === rules) rules.close(); });
 
-  buildBoard();
-  newGame();
-  // Enter i formuläret ska starta spelet, inte avbryta.
-  $("new-dialog").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.target.matches("input")) {
-      e.preventDefault();
-      $("new-dialog").close("start");
+  /* ---------- Startskärmens fält och val ---------- */
+
+  $("go").addEventListener("click", start);
+  $("back").addEventListener("click", back);
+  $("new").addEventListener("click", leave);
+
+  // En nedhållen tangent får aldrig trycka på nästa knapp som råkar få fokus.
+  addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }, true);
+
+  addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.isComposing || playing() || document.querySelector("dialog[open]")) return;
+    const typing = fields.includes(e.target);
+    if (e.key === "Escape") {
+      if (typing) {
+        e.target.value = e.target.dataset.old; // ångra det man skrev
+        e.target.blur();
+      } else back();
+    } else if (e.key === "Enter") {
+      // I ett namnfält går Enter till Starta. Pågår ingen rond startar Enter
+      // direkt, annars krävs Starta.
+      if (typing) {
+        e.preventDefault();
+        $("go").focus();
+      } else if (!ongoing() && (e.target === document.body || e.target.matches?.(".opt input"))) {
+        e.preventDefault();
+        start();
+      }
     }
   });
-  new ResizeObserver(() => arrangeAll(true)).observe(board);
-  askNewGame(true);
+
+  fields.forEach((field) => {
+    field.addEventListener("focus", () => { field.dataset.old = field.value; });
+    field.addEventListener("input", () => { save(); refresh(); });
+    field.addEventListener("blur", () => { field.value = tidy(field.value); save(); refresh(); });
+  });
+
+  // Glaskulan rullar till det hål man väljer.
+  function addMarble(name, color) {
+    const marble = document.createElement("span");
+    marble.className = "glass";
+    marble.style.setProperty("--g", color);
+    const settle = () => document.querySelector(`input[name=${name}]:checked`).parentElement.querySelector(".hole").append(marble);
+    settle();
+    document.querySelectorAll(`input[name=${name}]`).forEach((option) => option.addEventListener("change", () => {
+      const a = marble.getBoundingClientRect();
+      settle();
+      const z = marble.getBoundingClientRect();
+      if (!calm.matches) {
+        marble.animate(
+          [{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px) rotate(-360deg)` }, { transform: "none" }],
+          { duration: 320, easing: "cubic-bezier(.3, .7, .3, 1)" }
+        );
+      }
+      if (name === "stones") {
+        const fresh = stock(Number(option.value));
+        lay(false);
+        drop(fresh);
+      }
+      save();
+      refresh();
+    }));
+  }
+
+  /* ---------- När sidan öppnas ---------- */
+
+  // Har man ställt in stor text i webbläsaren läggs allt under vartannat.
+  document.documentElement.classList.toggle("big", parseFloat(getComputedStyle(document.documentElement).fontSize) >= 22);
+  $("word").innerHTML = [..."KALAHA"].map(glyph).join("") + "<i></i>";
+  buildBoard();
+  [6, 13].forEach((store) => showScore(store, 0));
+  load();
+  addMarble("stones", GLASS[0]);
+  addMarble("mode", GLASS[3]);
+  if (ongoing()) { // ronden som pågick när sidan stängdes
+    stock(game.stones);
+    setPiles();
+    drawTitle();
+    markLastMove(...(last ?? []));
+    go("play", { glide: false });
+  } else {
+    stock(Number(picked("stones")));
+    drawTitle();
+    refresh();
+    lay(true);
+  }
+  layer.getBoundingClientRect();
+  stones.forEach((stone) => { stone.style.transition = ""; });
+  upright.addEventListener("change", drawTitle);
+  new ResizeObserver(() => {
+    // Skålarna ska ha sin nya storlek innan stenarna läggs ut, utom under starten.
+    board.classList.toggle("still", playing() && !opening);
+    lay(true);
+    board.classList.remove("still");
+    fitNames();
+  }).observe(board);
+  document.fonts?.ready.then(fitNames);
 })();
