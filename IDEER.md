@@ -5,7 +5,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
 
-1. **Godkänna startskärmen.** Rättad efter granskningen (1 januari 2027), se `skisser/granskning-startskarm.md` för vad som är rättat och vad som väntar med flit. Väntar på användarens ja. Den är bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
+1. **Godkänna startskärmen.** Rättad efter granskningen (1 januari 2027), se `skisser/granskning-startskarm.md` för vad som är rättat och vad som väntar med flit. Väntar på användarens ja. Användaren har provat den på sin telefon och tyckte att den kändes rätt bra. Inte testad i Safari och Firefox.
 2. **Bygga in startskärmen i spelet**, med typsnittet Nunito och den nya regeltexten. Ta inte med "Ronder" eller reglerna om Bäst av tre förrän matchen fungerar. Lägg typsnittet som en fil i projektet, tillsammans med dess licenstext. Spara även ronden, så att den finns kvar om sidan laddas om. Ta då också bort "Visa antal stenar i groparna" helt, både valet och siffrorna vid de små groparna. Poängen i bona ska vara kvar, och skärmläsare ska fortfarande få antalen upplästa.
 3. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Regeltexten i skissen är omskriven, och den ersätter dagens i steg 2. Rutans utseende är fortfarande dagens. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
 4. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder).
