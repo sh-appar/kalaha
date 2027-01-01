@@ -5,7 +5,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
 
-1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Valet "Ett parti" eller "Bäst av tre" är inritat. Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
+1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Valet "Bara en" eller "Bäst av tre" är inritat. Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
 2. **Välja typsnitt.** Skissen lånar Gill Sans, som inte får följa med spelet. Välj inte ett mycket brett typsnitt, för då blir det trångt på små mobiler. Fråga innan något laddas ner.
 3. **Rita regelrutan och vinstrutan** i samma stil. Regeltexten i skissen är omskriven, och den ska ersätta dagens när allt byggs in. Rutans utseende är fortfarande dagens. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
 4. **Bygga in allt i spelet.** Ta då också bort "Visa antal stenar i groparna" helt, både valet och siffrorna vid de små groparna. Poängen i bona ska vara kvar, och skärmläsare ska fortfarande få antalen upplästa.
@@ -14,12 +14,14 @@ Bestämt om startskärmen:
 - KALAHA ligger i de övre groparna. I de nedre ligger så många stenar som man har valt.
 - En vanlig startknapp i färgen för den som börjar, med namnet intill.
 - Valen ligger samlade i mitten under brädet, med Starta centrerad under. På liggande mobil ligger de till vänster och Starta till höger.
-- Tre kolumner med val: stenar i varje grop, spelläge och match. Inga beskrivningar vid valen. De står i reglerna i stället, där Klassiskt är "för strategen" och Lavin "för våghalsen".
+- Tre kolumner med val. "I varje grop": 4 stenar eller 6 stenar (inte "fyra" och "sex" med bokstäver). "Spelläge": Klassiskt eller Lavin. "Ronder": Bara en eller Bäst av tre.
+- En omgång heter "rond" överallt där spelarna läser, inte "parti". Flera ronder heter "match".
+- Inga beskrivningar vid valen. De står i reglerna i stället, där Klassiskt är "för strategen" och Lavin "för våghalsen".
 - Inga kulor i bokstäverna KALAHA.
 - Vid byte mellan 4 och 6 trillar två stenar ner i varje grop eller plockas bort. De andra ligger still.
 - Spelet minns namnen, antalet stenar och spelläget till nästa gång.
 - "Visa antal stenar" är borttaget och ska inte tillbaka. Siffrorna hjälper för mycket, och valet gjorde startskärmen trång.
-- Efter ett enstaka parti startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
+- Efter en enstaka rond startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
 - "Nytt spel" mitt i ett parti avslutar det först när man trycker på Starta. Till dess går det att gå tillbaka.
 
 ## Finlir
@@ -29,7 +31,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
   - **Ställning i vinstrutan.** Till exempel "Anna 3 – 2 Erik".
   - **Ledartabell.** Namn, vinster och spelade partier, med matcher och enstaka partier var för sig, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
 - **Match i tre ronder.** En match mellan två spelare består av högst tre ronder, och den som först vinner två vinner matchen. Valet är inritat i skissen, och reglerna står i skissens regelruta. Själva matchen byggs senare. Ta inte med valet eller reglerna i spelet innan matchen fungerar. Bestämt:
-  - På startskärmen väljer man "Ett parti" eller "Bäst av tre".
+  - På startskärmen väljer man "Bara en" eller "Bäst av tre", under rubriken "Ronder".
   - En oavgjord rond ger ingen poäng och spelas om.
   - Spelarna turas om att börja i rond ett och två. I en tredje rond börjar den som har samlat flest stenar totalt i matchen. Är det lika avgör slumpen.
   - Ledartabellen räknar vunna matcher och enstaka partier var för sig.

@@ -70,7 +70,7 @@ fieldset{min-width:0;border:0;margin:0;padding:0}legend{padding:0;margin-bottom:
 
 .opt{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;font-size:1.15rem;cursor:pointer}
 .opt input{position:absolute;opacity:0;width:28px;height:28px;margin:0;cursor:pointer}
-.opt b{font-weight:400;white-space:nowrap}.opt input:checked~b{font-weight:600}
+.opt b{font-weight:400;white-space:nowrap}.unit{font-style:normal}.opt input:checked~b{font-weight:600}
 .hole{position:relative;flex:none;width:28px;height:28px;border-radius:50%;background:#081815;box-shadow:inset 0 3px 5px rgb(0 0 0/.8),0 0 0 2px #8fa79c;transition:box-shadow .2s}
 .opt:hover .hole,.opt input:checked~.hole{box-shadow:inset 0 3px 5px rgb(0 0 0/.8),0 0 0 2px var(--bone)}
 .opt input:focus-visible~.hole{outline:3px solid #fff;outline-offset:5px}
@@ -126,7 +126,7 @@ body{padding:6px 14px 14px;place-content:center}
 .opt{font-size:1.1rem;gap:10px}
 
 .foot{justify-self:stretch;align-items:stretch;gap:6px;margin-top:12px;min-height:0}#go{width:100%;height:56px}.first{max-width:none;text-align:center;line-height:1.2}.first b{max-width:calc(100% - 4em)}}
-@media(max-height:620px) and (orientation:portrait){#page .pair{display:flex;gap:22px}#page .pair:has([name=mode],[name=match]){display:block}.opt{min-height:42px}}
+@media(max-height:620px) and (orientation:portrait){#page .pair{display:flex;gap:22px}#page .pair:has([name=mode],[name=match]){display:block}.opt{min-height:42px}.unit{position:absolute;clip-path:inset(50%)}}
 @media(max-width:374px){.word i{display:none}.choices{margin-left:14px}}
 @media(max-height:560px) and (max-width:650px) and (orientation:landscape){#page.start{--pit:min((100vw - 32px)/9.63,(100dvh - 206px)/2.66);width:calc(100vw - 32px)}.word{display:none}.start .field{width:8em}.start .who[data-p="0"]{margin-left:6px}.start .top{gap:12px}.field svg{display:none}.choices{gap:12px}.opt{gap:7px}#go{min-width:0;height:44px;padding:0 10px 3px}.first{width:8.4em;font-size:.95rem}.first span{font-size:.85rem;line-height:1.15}}
 @media(min-width:700px) and (max-aspect-ratio:9/10){.choices{margin-left:56px}.opt{font-size:1.25rem}legend{font-size:1.2rem}#go{width:min(100%,420px);margin:auto}}
@@ -134,20 +134,20 @@ body{padding:6px 14px 14px;place-content:center}
 </style></head><body>
 <h1 class="sr">Kalaha</h1>
 <main id="page" class="start">
- <div class="top"><div class="word only-play" id="word"></div><button id="back" class="only-start" hidden>Tillbaka till partiet</button><button id="rules">Regler</button><button id="new" class="only-play">Nytt spel</button></div>
+ <div class="top"><div class="word only-play" id="word"></div><button id="back" class="only-start" hidden>Tillbaka till ronden</button><button id="rules">Regler</button><button id="new" class="only-play">Nytt spel</button></div>
  <div class="who" data-p="1"><label class="field only-start"><span class="sr">Namn på spelare 2</span><input maxlength="14" placeholder="Spelare 2" autocomplete="off" spellcheck="false" enterkeyhint="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4.2L13.6 3.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L7.2 16zM11.8 5l3.2 3.2"/></svg></label><div class="tag only-play"></div></div>
  <div class="board" id="board"><div id="stones"></div></div>
  <div class="who" data-p="0"><label class="field only-start"><span class="sr">Namn på spelare 1</span><input maxlength="14" placeholder="Spelare 1" autocomplete="off" spellcheck="false" enterkeyhint="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4.2L13.6 3.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L7.2 16zM11.8 5l3.2 3.2"/></svg></label><div class="tag only-play"></div></div>
  <div class="choices only-start">
-  <fieldset><legend>Stenar i varje grop</legend><div class="pair"><label class="opt"><input type="radio" name="stones" value="4" checked><span class="hole"></span><b>4</b></label><label class="opt"><input type="radio" name="stones" value="6"><span class="hole"></span><b>6</b></label></div></fieldset>
+  <fieldset><legend>I varje grop</legend><div class="pair"><label class="opt"><input type="radio" name="stones" value="4" checked><span class="hole"></span><b>4<i class="unit"> stenar</i></b></label><label class="opt"><input type="radio" name="stones" value="6"><span class="hole"></span><b>6<i class="unit"> stenar</i></b></label></div></fieldset>
   <fieldset><legend>Spelläge</legend><div class="pair"><label class="opt"><input type="radio" name="mode" value="Klassiskt" checked><span class="hole"></span><b>Klassiskt</b></label><label class="opt"><input type="radio" name="mode" value="Lavin"><span class="hole"></span><b>Lavin</b></label></div></fieldset>
-  <fieldset><legend>Match</legend><div class="pair"><label class="opt"><input type="radio" name="match" value="Ett parti" checked><span class="hole"></span><b>Ett parti</b></label><label class="opt"><input type="radio" name="match" value="Bäst av tre"><span class="hole"></span><b>Bäst av tre</b></label></div></fieldset>
+  <fieldset><legend>Ronder</legend><div class="pair"><label class="opt"><input type="radio" name="match" value="Bara en" checked><span class="hole"></span><b>Bara en</b></label><label class="opt"><input type="radio" name="match" value="Bäst av tre"><span class="hole"></span><b>Bäst av tre</b></label></div></fieldset>
  </div>
  <div class="foot only-start"><p class="first" id="first"></p><button id="go" aria-describedby="first">Starta</button></div>
  <p class="sr" id="live" aria-live="polite"></p>
 </main>
 <dialog id="rules-dialog" aria-labelledby="rules-title"><form method="dialog"><h2 id="rules-title">Regler</h2>
-<p>Den som har flest stenar i sitt bo när partiet är slut vinner. Boet är den stora skålen i din färg.</p>
+<p>Den som har flest stenar i sitt bo när ronden är slut vinner. Boet är den stora skålen i din färg.</p>
 <h3>Ditt drag</h3>
 <p>Välj en av dina sex gropar. Stenarna läggs ut en och en, motsols. Ditt eget bo får en sten när du passerar. Motståndarens bo hoppar du över.</p>
 <h3>Sista stenen i ditt bo</h3>
@@ -160,12 +160,12 @@ body{padding:6px 14px 14px;place-content:center}
 <li><strong>Klassiskt</strong>, för strategen: turen går över.</li>
 <li><strong>Lavin</strong>, för våghalsen: du tar upp alla stenar i gropen och fortsätter lägga ut. Det kan bli flera varv.</li>
 </ul>
-<h3>När partiet är slut</h3>
-<p>Partiet slutar när någon har sex tomma gropar. Den spelaren får alla stenar som ligger kvar i motståndarens gropar.</p>
-<h3>Ett parti eller bäst av tre</h3>
+<h3>När ronden är slut</h3>
+<p>Ronden slutar när någon har sex tomma gropar. Den spelaren får alla stenar som ligger kvar i motståndarens gropar.</p>
+<h3>En rond eller bäst av tre</h3>
 <ul>
-<li><strong>Ett parti:</strong> ni spelar en gång. Spelar ni igen är det den andras tur att börja.</li>
-<li><strong>Bäst av tre:</strong> den som först vinner två ronder vinner matchen. En rond är ett vanligt parti, och blir den oavgjord spelar ni om den. Ni turas om att börja. Behövs en tredje rond börjar den som har samlat flest stenar i matchen. Har ni lika många avgör slumpen.</li>
+<li><strong>Bara en:</strong> ni spelar en rond. Spelar ni igen är det den andras tur att börja.</li>
+<li><strong>Bäst av tre:</strong> den som först vinner två ronder vinner matchen. Blir en rond oavgjord spelar ni om den. Ni turas om att börja. Behövs en tredje rond börjar den som har samlat flest stenar i matchen. Har ni lika många avgör slumpen.</li>
 </ul><button>Stäng</button></form></dialog>
 <script>
 const $=i=>document.getElementById(i),page=$('page'),board=$('board'),layer=$('stones');
@@ -250,8 +250,8 @@ function show(){const play=page.classList.contains('play'),t=play?game.turn:1-la
   const can=play&&o===t;c.classList.toggle('can',can);c.setAttribute('aria-disabled',!can);c.setAttribute('aria-label',`${nameOf(o)}, grop ${p%7+1}, ${n} stenar`)});
  tags.forEach((g,p)=>{const b=document.createElement('b');b.textContent=nameOf(p);g.replaceChildren(b);g.classList.toggle('on',p===t);if(p===t)g.insertAdjacentHTML('beforeend','<i>Din tur</i>')});
  const b=document.createElement('b');b.textContent=nameOf(1-lastStarter);$('first').replaceChildren(b,' börjar');
- if(game)$('first').insertAdjacentHTML('beforeend',`<span>${game.best?'Matchen':'Partiet'} ni spelar nu avslutas då.</span>`);
- if(game)document.querySelector('.word i').textContent=game.mode+(game.best?', rond 1':'');$('back').hidden=!game;$('back').textContent=game?.best?'Tillbaka till matchen':'Tillbaka till partiet';page.classList.toggle('resume',!!game);fitNames()}
+ if(game)$('first').insertAdjacentHTML('beforeend',`<span>${game.best?'Matchen':'Ronden'} ni spelar nu avslutas då.</span>`);
+ if(game)document.querySelector('.word i').textContent=game.mode+(game.best?', rond 1':'');$('back').hidden=!game;$('back').textContent=game?.best?'Tillbaka till matchen':'Tillbaka till ronden';page.classList.toggle('resume',!!game);fitNames()}
 
 // Byter mellan startskärm och spel. Brädet glider från sin gamla plats och storlek.
 function go(to,opening){const from=board.getBoundingClientRect();page.classList.remove('start','play');page.classList.add(to);show();
@@ -259,8 +259,8 @@ function go(to,opening){const from=board.getBoundingClientRect();page.classList.
  if(!calm.matches){const root=document.documentElement;root.classList.add('moving');clearTimeout(go.t);go.t=setTimeout(()=>root.classList.remove('moving'),600);board.animate([{transform:`translate(${from.left-r.left}px,${from.top-r.top}px) scale(${k})`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.25,1)'})}
  if(opening){lay(true);if(!calm.matches)pour()}else lay();scrollTo(0,0)}
 const firstPit=()=>cells[game.turn*7].focus({preventScroll:true});
-function start(){const turn=1-lastStarter;lastStarter=turn;game={n:+pick('stones'),mode:pick('mode'),best:pick('match')!=='Ett parti',turn};save();letters();go('play',true);firstPit();say(`Nytt spel, ${game.mode}${game.best?', bäst av tre':''}. ${nameOf(turn)} börjar.`)}
-function back(){if(!game)return;const fresh=n===game.n?[]:stock(game.n);go('play');drop(fresh);firstPit();say(`Partiet fortsätter. ${nameOf(game.turn)} spelar.`)}
+function start(){const turn=1-lastStarter;lastStarter=turn;game={n:+pick('stones'),mode:pick('mode'),best:pick('match')!=='Bara en',turn};save();letters();go('play',true);firstPit();say(`Nytt spel, ${game.mode}${game.best?', bäst av tre':''}. ${nameOf(turn)} börjar.`)}
+function back(){if(!game)return;const fresh=n===game.n?[]:stock(game.n);go('play');drop(fresh);firstPit();say(`${game.best?'Matchen':'Ronden'} fortsätter. ${nameOf(game.turn)} spelar.`)}
 $('go').onclick=start;$('back').onclick=back;
 $('new').onclick=()=>{const want=+pick('stones');const fresh=n===want?[]:stock(want);go('start');drop(fresh);$('go').focus({preventScroll:true})};
 $('rules').onclick=()=>{$('rules-dialog').showModal();$('rules-dialog').scrollTop=0};
