@@ -18,7 +18,8 @@ Bestämt om startskärmen:
 - Tre kolumner med val. "I varje grop": 4 stenar eller 6 stenar (inte "fyra" och "sex" med bokstäver). "Spelläge": Klassiskt eller Lavin. "Ronder": Bara en eller Bäst av tre.
 - En omgång heter "rond" överallt där spelarna läser, inte "parti". Flera ronder heter "match".
 - Inga beskrivningar vid valen. De står i reglerna i stället, där Klassiskt är "för strategen" och Lavin "för våghalsen".
-- Inga kulor i bokstäverna KALAHA.
+- Loggan KALAHA är egna ritade bokstäver i mejslad stil, breda i ändarna och smalare på mitten (valt 1 januari 2027). Poängsiffrorna i bona är ritade i samma stil. Alla former, även siffrorna 1–9, finns i skissen.
+- Inga kulor i bokstäverna KALAHA. Användaren har valt bort det två gånger, föreslå det inte igen.
 - Vid byte mellan 4 och 6 trillar två stenar ner i varje grop eller plockas bort. De andra ligger still.
 - Spelet minns namnen, antalet stenar och spelläget till nästa gång.
 - "Visa antal stenar" är borttaget och ska inte tillbaka. Siffrorna hjälper för mycket, och valet gjorde startskärmen trång.
