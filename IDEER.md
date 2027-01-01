@@ -5,24 +5,17 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
 
-1. **Rätta bristerna i startskärmen.** Stryk dem här när de är rättade:
-   - STARTA ser inte ut som en knapp, särskilt på mobilen. Viktigast.
-   - Det syns knappt vem som börjar.
-   - Spelplanen är mindre på mobilen än i dagens spel.
-   - Långa namn kapas, och på smala mobiler hamnar "Nytt spel" delvis utanför skärmen.
-   - Man ser inte att namnen går att ändra.
-   - Lavin förklaras först när man har valt det, och inte alls på liggande mobil.
-   - Hålen vid valen syns dåligt, och "Visa antal stenar" ser ut att höra till spelläget.
-   - Ingen varning om att partiet avslutas vid Nytt spel.
-   - Tangentbordet: piltangenter, Enter i namnfältet, platsen efter start och namn på groparna för skärmläsare.
-   - Ringarna runt groparna är lite svaga.
-   - Brädet är litet på stående surfplatta.
-   - Starten kunde vara roligare: kulorna studsar iväg i stället för att tona bort.
-2. **Välja typsnitt.** Skissen lånar Gill Sans, som inte får följa med spelet. Fråga innan något laddas ner.
-3. **Rita regelrutan och vinstrutan** i samma stil. Därefter kan två fristående granskare titta på allt, om användaren vill.
+1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Väntar på användarens omdöme.
+2. **Välja typsnitt.** Skissen lånar Gill Sans, som inte får följa med spelet. Välj inte ett mycket brett typsnitt, för då blir det trångt på små mobiler. Fråga innan något laddas ner.
+3. **Rita regelrutan och vinstrutan** i samma stil. Skissen visar dagens regelruta. Därefter kan två fristående granskare titta på allt, om användaren vill.
 4. **Bygga in allt i spelet.**
 
-Väntar på svar: ska spelet minnas de senaste valen av stenar och läge?
+Bestämt om startskärmen:
+- KALAHA ligger i de övre groparna. I de nedre ligger så många stenar som man har valt.
+- En vanlig startknapp i färgen för den som börjar, med namnet intill.
+- Spelet minns namnen, antalet stenar och spelläget till nästa gång. Skissen minns även "Visa antal stenar".
+- Efter ett parti startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
+- "Nytt spel" mitt i ett parti avslutar det först när man trycker på Starta. Till dess går det att gå tillbaka.
 
 ## Finlir
 Idéer som inte är beslutade än, med dem som troligen ger mest först.
@@ -40,7 +33,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 ## Egen stil
 Från en granskning av vad som ser AI-genererat ut. Inget är beslutat än. Förslag: gör de tre första före dragmärkena, så att märkena får rätt stil från början.
 
-**Skiss av punkt 1–3.** Den första skissen, med valen i groparna, valdes bort. I den nya ligger KALAHA i de övre groparna, STARTA på glaskulor i de nedre och valen utanför brädet. Nästa steg står under På gång.
+**Skiss av punkt 1–3.** Två tidigare skisser valdes bort: en med valen i groparna och en med STARTA på glaskulor. Det som gäller nu står under På gång.
 
 **Syns mest**
 1. **Rutorna.** Gräddvitt med brunt är en vanlig AI-palett, och "Nytt spel" ser ut som ett inställningsformulär. Startrutan kan bli en del av brädet, till exempel att man väljer 4 eller 6 genom att se stenarna i en grop.
