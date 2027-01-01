@@ -22,6 +22,7 @@ Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 - Antalet stenar i de små groparna är dolt som standard, eftersom siffrorna hjälper för mycket.
 
 ## Regler
+- Nästa steg står under "På gång" i `IDEER.md`. Uppdatera listan när ett steg är klart.
 - Texter som användaren ser är på svenska.
 - Spara en version i Git när något har ändrats.
 - Projektet ska inte in i idélistan (`BACKLOG.md`). Användaren har sagt nej, fråga inte igen.

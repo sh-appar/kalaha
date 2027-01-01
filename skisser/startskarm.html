@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kalaha, stilskiss 2</title>
+<style>
+:root{--cloth:#12302c;--cloth2:#1d4740;--walnut:#84522f;--dark:#5d351d;--well:#3a2012;--bone:#eadfc6;--p0:#f4b84a;--p1:#8fd3ea;
+--pit:min(136px,(100vw - 40px)/9.8,(100dvh - 300px)/3.6);font-family:"Gill Sans Nova","Gill Sans",Candara,sans-serif;color:var(--bone);color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--cloth)}
+body{margin:0;min-height:100dvh;display:grid;place-content:center;padding:12px 16px 20px;overflow-x:hidden;background:radial-gradient(ellipse at 50% 45%,var(--cloth2),var(--cloth) 70%) var(--cloth)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:6px}
+svg.g{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:11;display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+#page{display:grid;width:calc(var(--pit)*9.63);grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "n1 n1" "board board" "choices n0";align-items:start}
+
+.top{grid-area:top;display:flex;align-items:center;gap:22px;min-height:44px;margin-bottom:12px}
+.word{display:flex;align-items:center;margin-right:auto;transition:opacity .5s}
+.word svg{width:34px;height:34px;margin:0 -3px;stroke-width:13}.word i{font-style:normal;margin-left:16px;opacity:.8;font-size:1.05rem}
+.start .word{opacity:0}
+.top button{white-space:nowrap;min-height:44px;font-size:1.1rem;border-bottom:2px solid transparent}.top button:hover{border-color:var(--bone)}
+
+/* Namnen skrivs där de sedan står */
+.who{position:relative;z-index:2;pointer-events:none;display:flex;align-items:center;height:48px;--me:var(--p0);color:var(--me);font-size:1.3rem;font-weight:600}
+.who[data-p="1"]{grid-area:n1;--me:var(--p1);margin-bottom:12px}.who[data-p="0"]{grid-area:n0;justify-self:end;margin-top:22px}
+.who input{pointer-events:auto;width:10.5em;height:44px;padding:4px 2px;border:0;border-bottom:3px solid var(--me);background:none;color:var(--me);font-weight:600;border-radius:0}
+.who input::placeholder{color:var(--me);opacity:.8;font-weight:400}
+.tag{padding:9px 16px;border-radius:6px;white-space:nowrap;transition:background-color .3s,color .3s}.tag.on{background:var(--me);color:#1c1a14}.tag i{font-style:normal;font-weight:400;margin-left:8px}
+.start .tag,.play .who input{display:none}
+
+/* Brädet */
+.board{grid-area:board;position:relative;display:grid;grid-template-columns:calc(var(--pit)*1.1) repeat(6,var(--pit)) calc(var(--pit)*1.1);gap:calc(var(--pit)*.26) calc(var(--pit)*.13);padding:calc(var(--pit)*.2) calc(var(--pit)*.26);border-radius:calc(var(--pit)*.62);
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='520'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .05 0 0 0 0 .01 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='1400' height='520' filter='url(%23g)'/%3E%3C/svg%3E") center/cover,linear-gradient(175deg,#9a6439,var(--walnut) 40%,var(--dark));
+box-shadow:inset 0 2px 1px rgb(255 220 170/.45),inset 0 -5px 8px rgb(30 12 0/.5),0 10px 0 -2px #40220f,0 34px 50px -8px rgb(0 0 0/.55)}
+.board::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;--x:0;--y:1;box-shadow:inset calc(var(--x)*-7px) calc(var(--y)*-7px) 9px -4px var(--turn),calc(var(--x)*14px) calc(var(--y)*14px) 28px -8px var(--turn);animation:b 1.7s ease-in-out infinite alternate}
+.start .board::before{display:none}.board[data-t="1"]::before{--y:-1}@keyframes b{to{opacity:.3}}
+.cell{position:relative;grid-column:var(--c);grid-row:var(--r);height:var(--pit);border-radius:50%;--me:var(--p0)}.cell[data-o="1"]{--me:var(--p1)}
+.store{height:auto}
+.well{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 72%,#6b3f22,var(--well) 72%);box-shadow:inset 0 calc(var(--pit)*.09) calc(var(--pit)*.15) rgb(15 5 0/.8),0 1px 1px rgb(255 215 160/.4);transition:inset .5s,transform .2s}
+.store .well{border-radius:calc(var(--pit)*.55)}
+.num{position:absolute;left:0;right:0;display:flex;justify-content:center;height:calc(var(--pit)*.5);color:var(--me);transition:opacity .4s .3s}
+.num svg{width:auto;height:100%;margin:0 calc(var(--pit)*-.1);stroke-width:12;filter:drop-shadow(0 2px 1px rgb(30 10 0/.9))}
+.store[data-o="1"] .num{top:0}.store[data-o="0"] .num{bottom:0}.start .num{opacity:0;transition:none}
+.play .store[data-o="1"] .well{inset:calc(var(--pit)*.58) 0 0}.play .store[data-o="0"] .well{inset:0 0 calc(var(--pit)*.58)}
+.play .counts .cell[data-n]::after{content:attr(data-n);position:absolute;z-index:1;left:50%;translate:-50%;line-height:1;font-weight:600;font-size:max(13px,calc(var(--pit)*.17));text-shadow:0 1px 3px rgb(30 10 0/.9)}.counts .cell[data-o="1"]::after{bottom:100%}.counts .cell[data-o="0"]::after{top:100%}
+.can .well::after{content:"";position:absolute;inset:0;border-radius:50%;border:max(2px,calc(var(--pit)*.022)) solid color-mix(in srgb,var(--me),transparent 28%)}
+@media(hover:hover){.can:hover .well{transform:scale(1.05);background:radial-gradient(circle at 50% 60%,#9a6239,#55301a 75%)}.can:hover .well::after{border-width:4px;border-color:var(--me)}}
+
+/* KALAHA: inlagt i botten. STARTA: glaskulor med bokstäver, samma som i finalen */
+.letter{position:absolute;inset:7%;color:var(--bone);filter:drop-shadow(0 2px 1px rgb(0 0 0/.7));transition:opacity .35s calc(var(--i)*45ms),transform .35s calc(var(--i)*45ms)}
+.letter b{position:absolute;left:50%;top:60%;width:24%;height:24%;margin:-12%;border-radius:50%}
+.ball{border-radius:50%;padding:8%;color:#1c1a14;rotate:var(--tilt);background:radial-gradient(circle at 32% 24%,rgb(255 255 255/.95) 0 6%,rgb(255 255 255/.35) 15%,transparent 30%),radial-gradient(circle at 62% 74%,color-mix(in srgb,var(--turn),white 40%),var(--turn) 48%,color-mix(in srgb,var(--turn),black 42%));box-shadow:0 calc(var(--pit)*.06) calc(var(--pit)*.12) rgb(10 3 0/.7);filter:none}
+.ball svg{stroke-width:13}
+.play .letter{opacity:0;transform:scale(.3);pointer-events:none}
+.go{position:absolute;z-index:3;border-radius:99px}.play .go{display:none}
+.board:has(.go:hover) .ball{animation:hop .34s calc(var(--i)*60ms) ease-out 2 alternate}.board:has(.go:active) .ball{transform:scale(.95)}
+@keyframes hop{to{translate:0 calc(var(--pit)*-.13)}}
+
+.glass{background:radial-gradient(circle at 32% 26%,rgb(255 255 255/.95) 0 7%,rgb(255 255 255/.25) 16%,transparent 32%),radial-gradient(circle at 64% 76%,color-mix(in srgb,var(--g),white 45%),var(--g) 42%,color-mix(in srgb,var(--g),black 48%));box-shadow:0 2px 4px rgb(10 3 0/.65)}
+#stones{position:absolute;inset:0;pointer-events:none}
+.stone{position:absolute;left:0;top:0;width:calc(var(--pit)*.195);height:calc(var(--pit)*.195);margin:calc(var(--pit)*-.0975);border-radius:50%;transition:transform .55s cubic-bezier(.4,.1,.3,1) var(--d,0ms),opacity .3s}
+.now .stone{transition:none}
+
+/* Valen: en glaskula ligger i hålet vid det man har valt */
+.choices{grid-area:choices;display:flex;flex-wrap:wrap;gap:6px 40px;margin:24px 20px 0 0;transition:opacity .3s}
+.play .choices{visibility:hidden;opacity:0}
+.group{display:flex;gap:20px;border:0;margin:0;padding:0}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;font-size:1.15rem;text-align:left;opacity:.78}.opt[aria-checked=true]{opacity:1;font-weight:600}.opt:hover{opacity:1}
+.hole{position:relative;flex:none;width:28px;height:28px;border-radius:50%;background:#0a1d1a;box-shadow:inset 0 3px 5px rgb(0 0 0/.8),0 1px 0 rgb(255 255 255/.22)}
+.hole .glass{position:absolute;inset:4px;border-radius:50%}
+.hint{order:9;flex-basis:100%;margin:0;font-size:1.02rem;opacity:.8}
+
+/* Stående mobil: valen bredvid brädet, som glider in mot mitten när spelet startar */
+@media(max-width:640px) and (orientation:portrait){
+:root{--pit:min(84px,(100vw - 60px)/5.3,(100dvh - 190px)/8.9)}
+body{place-content:start center;padding:6px 14px 14px}
+#page{width:calc(100vw - 28px);grid-template-columns:auto 1fr;grid-template-areas:"top top" "names names" "board choices"}
+.play#page{grid-template-areas:"top top" "names names" "board board"}
+.top{gap:18px;margin-bottom:4px}.word svg{width:25px;height:25px}.word i{margin-left:9px;font-size:.95rem}
+.who{grid-area:names!important;height:44px;margin:0 0 16px!important;font-size:1.1rem;justify-self:end;width:calc(50% - 8px)}.who[data-p="1"]{justify-self:start}
+.who input{width:100%}.tag{padding:8px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.who[data-p="0"]{justify-content:end}.tag i{display:none}
+.board{justify-self:start;grid-template-columns:repeat(2,var(--pit));grid-auto-rows:var(--pit);gap:calc(var(--pit)*.1) calc(var(--pit)*.3);padding:calc(var(--pit)*.22)}
+.play .board{justify-self:center}
+.cell{grid-column:var(--mc);grid-row:var(--mr)}
+.board::before{--x:1;--y:0}.board[data-t="1"]::before{--x:-1;--y:0}
+.num{top:50%!important;bottom:auto!important;right:auto;width:calc(var(--pit)*.9);translate:0 -50%}
+.play .store .well{inset:0 0 0 calc(var(--pit)*.9)!important}
+.choices{flex-direction:column;flex-wrap:nowrap;gap:22px;margin:0 0 0 24px;align-self:center}.group{flex-direction:column;gap:2px}.hint{order:0;flex-basis:auto;margin-top:-14px;line-height:1.3}
+.play .choices{display:none}.play .counts{padding-inline:calc(var(--pit)*.5)}.play .counts .cell[data-n]::after{top:50%;bottom:auto;translate:0 -50%;width:calc(var(--pit)*.5);text-align:center;font-size:16px}.play .counts .cell[data-o="1"]::after{left:auto;right:100%}.play .counts .cell[data-o="0"]::after{left:100%}.start .word{display:none}.start .top{justify-content:flex-end}}
+@media(max-height:480px) and (orientation:landscape){:root{--pit:min(100px,(100vw - 40px)/9.8,(100dvh - 176px)/3)}body{padding:2px 16px 6px}.top{margin:0;min-height:36px}.who{height:36px;font-size:1.05rem;margin:0 0 4px!important}.who[data-p="0"]{margin-top:14px!important}.who input{height:36px}.start .who[data-p="1"]{margin-top:-36px!important}.play .who[data-p="1"]{margin-top:0!important}.board{justify-self:center}.start .who[data-p="0"]{grid-area:n1;justify-self:start;margin:-36px 0 4px 165px!important}.start .choices{grid-column:1/3;justify-content:center}.who input{width:8em}.choices{margin:14px 0 0;gap:0 22px}.group{gap:14px}.opt{min-height:40px;font-size:1rem}.hole{width:24px;height:24px}.hint{display:none}.tag{padding:4px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="page" class="start">
+ <div class="top"><div class="word" id="word"></div><button id="back" hidden>Tillbaka till partiet</button><button>Regler</button><button id="new" hidden>Nytt spel</button></div>
+ <div class="who" data-p="1"><input maxlength="14" placeholder="Spelare 2" aria-label="Namn på spelare 2"><div class="tag"></div></div>
+ <div class="board" id="board"><div id="stones"></div><button class="go" id="go" aria-label="Starta spelet"></button></div>
+ <div class="choices">
+  <div class="group" role="radiogroup" aria-label="Stenar i varje grop"><button class="opt" role="radio" aria-checked="true" data-n="4"><span class="hole"></span>4 stenar</button><button class="opt" role="radio" aria-checked="false" data-n="6"><span class="hole"></span>6 stenar</button></div>
+  <div class="group" role="radiogroup" aria-label="Spelläge"><button class="opt" role="radio" aria-checked="true" data-m="Klassiskt"><span class="hole"></span>Klassiskt</button><button class="opt" role="radio" aria-checked="false" data-m="Lavin"><span class="hole"></span>Lavin</button></div>
+  <p class="hint" id="hint"></p>
+  <div class="group"><button class="opt" id="counts" role="switch" aria-checked="false"><span class="hole"></span>Visa antal stenar</button></div>
+ </div>
+ <div class="who" data-p="0"><input maxlength="14" placeholder="Spelare 1" aria-label="Namn på spelare 1"><div class="tag"></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),page=$('page'),board=$('board'),layer=$('stones');
+const C=["#c5304a","#e0912a","#2c9a69","#3b6fd4","#8c57c4","#dcd8cc"];
+const G={K:'M31 21V79M70 21L32 53M45 43L72 79',A:'M24 79L50 21L76 79',L:'M35 21V79H71',H:'M28 21V79M72 21V79M28 50H72',S:'M69 31C62 17 32 17 32 36C32 54 70 46 70 64C70 83 37 83 29 68',T:'M26 21H74M50 21V79',R:'M32 79V21H51C74 21 74 52 51 52H32M50 52L71 79',0:'M50 21C22 21 22 79 50 79C78 79 78 21 50 21'};
+G.Å=G.A+'M34 59H66';
+const glyph=c=>`<svg class="g" viewBox="0 0 100 100" aria-hidden="true"><path d="${G[c]}"/></svg>`;
+const HINT={Klassiskt:'Korta drag som går att planera.',Lavin:'Draget kan fortsätta flera varv.'};
+let n=4,mode='Klassiskt',starter=0,turnOf=0,stones=[],played=false;
+const cells=[];
+for(let p=0;p<14;p++){const store=p%7===6,o=p<7?0:1,e=document.createElement(store?'div':'button');
+ e.className='cell'+(store?' store':'');e.dataset.o=o;
+ const v=store?[p===6?8:1,'1/3','1/3',p===6?1:8]:o?[14-p,1,1,p-5]:[p+2,2,2,7-p];
+ ['--c','--r','--mc','--mr'].forEach((k,i)=>e.style.setProperty(k,v[i]));
+ e.innerHTML='<span class="well"></span>'+(store?`<span class="num">${glyph(0)}</span>`:'');
+ if(!store)e.onclick=()=>{if(e.classList.contains('can')){turnOf=1-turnOf;show()}};
+ board.insertBefore(e,layer);cells[p]=e}
+$('word').innerHTML=[...'KALAHA'].map(glyph).join('')+'<i></i>';
+const portrait=matchMedia('(max-width:640px) and (orientation:portrait)');
+function letters(){document.querySelectorAll('.letter').forEach(l=>l.remove());
+ const put=(pits,word,ball)=>[...word].forEach((c,i)=>{const s=document.createElement('span');s.className='letter'+(ball?' ball':'');s.style.setProperty('--i',i);s.style.setProperty('--tilt',[-9,6,-5,8,-7,5][i]+'deg');
+  s.innerHTML=glyph(ball&&c==='A'?'Å':c)+(c==='A'&&!ball?(`<b class="glass" style="--g:${C[[0,1,0,0,0,3][i]]}"></b>`):'');cells[pits[i]].append(s)});
+ // Läses från vänster, eller uppifrån när brädet står på höjden
+ put(portrait.matches?[7,8,9,10,11,12]:[12,11,10,9,8,7],'KALAHA');put(portrait.matches?[5,4,3,2,1,0]:[0,1,2,3,4,5],'STARTA',true)}
+function stock(){const want=n*12;while(stones.length>want)stones.pop().el.remove();
+ while(stones.length<want){const i=stones.length,el=document.createElement('div');el.className='stone glass';el.style.setProperty('--g',C[(i*5+(i/12|0))%6]);layer.append(el);
+  stones.push({el,size:.9+Math.random()*.12,j:[Math.random()-.5,Math.random()-.5]})}}
+const PILE={4:[[-.11,-.1],[.11,-.08],[.08,.13],[-.13,.11]],6:[[-.14,-.14],[.08,-.17],[.21,.01],[.09,.19],[-.13,.17],[-.01,.01]]};
+function lay(now,fly){layer.classList.toggle('now',!!now);const pit=cells[0].offsetWidth,start=page.classList.contains('start');
+ stones.forEach((s,i)=>{const o=i%2,k=i>>1;let x,y;
+  if(start){const c=cells[o?13:6],r=Math.sqrt((k+.35)/Math.max(n*6,26)),a=k*2.39996+o;
+   x=c.offsetLeft+c.offsetWidth/2+Math.cos(a)*r*c.offsetWidth*.37;y=c.offsetTop+c.offsetHeight/2+Math.sin(a)*r*c.offsetHeight*.39}
+  else{const q=k%6,c=cells[o?12-q:q],[px,py]=PILE[n][k/6|0];x=c.offsetLeft+pit*(.5+px+s.j[0]*.05);y=c.offsetTop+pit*(.5+py+s.j[1]*.05)}
+  s.el.style.setProperty('--d',fly?(k*(n===4?34:23))+'ms':'0ms');s.el.style.transform=`translate(${x}px,${y}px) scale(${s.size})`});
+ const a=cells[0],b=cells[5],g=$('go').style,L=Math.min(a.offsetLeft,b.offsetLeft),T=Math.min(a.offsetTop,b.offsetTop);
+ g.left=L+'px';g.top=T+'px';g.width=Math.abs(a.offsetLeft-b.offsetLeft)+pit+'px';g.height=Math.abs(a.offsetTop-b.offsetTop)+pit+'px';
+ if(now){layer.offsetWidth;layer.classList.remove('now')}}
+function show(){const play=page.classList.contains('play'),t=play?turnOf:starter;board.dataset.t=t;board.style.setProperty('--turn',`var(--p${t})`);
+ cells.forEach((c,p)=>{if(p%7===6)return;c.dataset.n=n;c.classList.toggle('can',play&&c.dataset.o==t);c.tabIndex=play?0:-1});
+ document.querySelectorAll('.who').forEach(w=>{const p=w.dataset.p,g=w.querySelector('.tag');g.textContent=w.querySelector('input').value.trim()||`Spelare ${+p+1}`;g.classList.toggle('on',p==t);if(p==t)g.insertAdjacentHTML('beforeend','<i>Din tur</i>')});
+ $('hint').textContent=HINT[mode];document.querySelector('.word i').textContent=mode;$('new').hidden=!play;$('back').hidden=play||!played}
+function go(to){const from=board.getBoundingClientRect();page.className=to;show();const r=board.getBoundingClientRect();
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)board.animate([{transform:`translate(${from.left-r.left}px,${from.top-r.top}px)`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.4,.1,.3,1)'});lay(false,true)}
+$('go').onclick=()=>{turnOf=starter;played=true;go('play')};
+$('new').onclick=()=>{starter=1-starter;go('start')};
+$('back').onclick=()=>{starter=1-starter;go('play')};
+const marble=document.createElement('span');marble.className='glass';
+document.querySelectorAll('[role=radiogroup]').forEach((g,i)=>{const m=marble.cloneNode();m.style.setProperty('--g',C[i?3:0]);g.querySelector('[aria-checked=true] .hole').append(m);
+ g.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.contains(m))return;const a=m.getBoundingClientRect();g.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked',x===b));b.querySelector('.hole').append(m);
+  const z=m.getBoundingClientRect();m.animate([{transform:`translate(${a.left-z.left}px,${a.top-z.top}px) rotate(-360deg)`},{transform:'none'}],{duration:320,easing:'ease-in-out'});
+  if(b.dataset.n){n=+b.dataset.n;stock();lay()}else mode=b.dataset.m;show()}});
+$('counts').onclick=()=>{const b=$('counts'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);board.classList.toggle('counts',on);const h=b.querySelector('.hole');if(on){const m=marble.cloneNode();m.style.setProperty('--g',C[2]);h.append(m);m.animate([{transform:'translateY(-26px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'ease-in'})}else h.replaceChildren();show()};
+stock();letters();show();lay(true);
+portrait.onchange=letters;new ResizeObserver(()=>lay(true)).observe(board);
+</script></body></html>
