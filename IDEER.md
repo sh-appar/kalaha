@@ -5,7 +5,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Startskärmen är inbyggd i spelet. Skissen `skisser/startskarm.html` ligger kvar tills matchen är byggd, eftersom valet "Ronder" och reglerna om Bäst av tre bara finns där.
 
-1. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Den nya regeltexten är inbyggd, men rutornas utseende är i stort sett det gamla. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
+1. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Skissen `skisser/rutor.html` är ritad och väntar på användarens godkännande. Den nya regeltexten är inbyggd, men rutornas utseende är i stort sett det gamla. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
 2. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder).
 
 Bestämt om startskärmen:

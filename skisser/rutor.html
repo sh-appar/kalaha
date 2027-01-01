@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skiss: rutorna i Kalaha</title>
+<!-- Skiss. Lånar utseendet från spelet men ändrar inget i det och sparar inget. -->
+<link rel="stylesheet" href="../style.css">
+<script src="../glyphs.js" defer></script>
+<style>
+/* ---- Bara för skissen ---- */
+.board[data-turn=""]{--turn:transparent}
+.cell{cursor:default}
+.store .glass{position:absolute;width:calc(var(--pit)*.195);height:calc(var(--pit)*.195);border-radius:50%;translate:-50% -50%}
+#menu{max-width:760px;margin:26px auto 0;text-align:center}
+#menu p{margin:0 0 6px}
+#menu div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px}
+#menu button{min-height:44px;text-decoration:underline rgb(234 223 198/.4) 2px;text-underline-offset:6px}
+#note{min-height:1.5em;color:var(--p0)}
+
+/* ---- Gemensamt för rutorna ---- */
+.box{border:0;padding:0;color:var(--bone);line-height:1.45;font-size:1.1rem;overscroll-behavior:contain}
+.box:focus{outline:none}
+.box::backdrop{background:rgb(4 15 13/.74)}
+.big-button{
+  min-width:200px;min-height:58px;padding:0 32px 4px;border-radius:12px;
+  background:linear-gradient(color-mix(in srgb,var(--turn),white 22%),var(--turn) 45%);
+  color:var(--ink);font-size:1.4rem;font-weight:700;
+  box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--turn),black 30%),inset 0 1px 1px rgb(255 255 255/.7),0 12px 18px -6px rgb(0 0 0/.6);
+  transition:transform .15s,filter .15s;
+}
+.big-button:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.big-button:active{transform:translateY(2px);filter:brightness(.95)}
+.big-button:focus-visible{border-radius:12px;outline-offset:3px}
+
+/* ---- Regelrutan: grön duk med en kant av trä ---- */
+#regler{
+  width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden;border-radius:22px;
+  padding:9px;
+  background:linear-gradient(175deg,#9a6439,var(--walnut) 40%,var(--dark));
+  box-shadow:inset 0 2px 1px rgb(255 220 170/.45),0 30px 70px rgb(0 0 0/.6);
+}
+#regler[open]{display:flex}
+#regler form{
+  display:flex;flex-direction:column;min-height:0;width:100%;border-radius:14px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 30%,#22524a,#163a35 80%);
+  box-shadow:inset 0 3px 8px rgb(0 0 0/.55);
+}
+#regler .text{overflow:auto;line-height:1.4;padding:20px 28px 22px;overscroll-behavior:contain;text-wrap:pretty;scrollbar-color:#6b978c transparent;
+  mask:linear-gradient(#000 calc(100% - 44px),rgb(0 0 0/var(--end,0)))}
+#regler .text.end{--end:1}
+#regler .text:focus-visible{outline-offset:-5px;border-radius:14px}
+#regler h2{margin:0 0 8px;font-size:1.9rem;line-height:1.15}
+#regler h3{margin:14px 0 1px;font-size:1.2rem;line-height:1.3}
+#regler p{margin:0}
+.modes{list-style:none;margin:10px 0 0;padding:0}
+.modes li{position:relative;padding-left:38px}
+.modes li+li{margin-top:8px}
+.modes .glass{position:absolute;left:2px;top:.1em;width:24px;height:24px;border-radius:50%}
+#regler .bar{flex:none;display:flex;justify-content:center;padding:10px 20px 16px;--turn:var(--bone)}
+#regler .big-button{min-height:50px;min-width:170px;font-size:1.2rem}
+
+/* ---- Vinstrutan: en träskylt ---- */
+#vinst{width:100%;height:100%;max-width:none;max-height:none;padding:12px;background:none;overflow:hidden}
+#vinst[open]{display:grid;place-items:center}
+#rain2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sign{
+  position:relative;width:min(500px,100%);max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:thin;
+  display:grid;justify-items:center;text-align:center;
+  padding:30px 26px 18px;border-radius:44px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='520'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .05 0 0 0 0 .01 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='1400' height='520' filter='url(%23g)'/%3E%3C/svg%3E") center/cover,linear-gradient(175deg,#84522f,#6b3f22 45%,#4f2c17);
+  box-shadow:inset 0 2px 1px rgb(255 220 170/.45),inset 0 -5px 8px rgb(30 12 0/.5),0 30px 70px rgb(0 0 0/.65);
+  animation:sign .45s cubic-bezier(.2,1.2,.4,1) both;
+}
+@keyframes sign{from{opacity:0;transform:scale(.88)}}
+#sign h2{margin:0;color:var(--win);font-size:clamp(1.9rem,8.4vw,2.7rem);line-height:1.12;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 2px 2px rgb(25 8 0/.85),0 0 14px rgb(25 8 0/.5)}
+#sign .note{margin:4px 0 0;font-size:1.2rem;text-shadow:0 1px 2px rgb(25 8 0/.9)}
+.wells{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;margin-top:22px}
+.side{--me:var(--p0);min-width:0;color:var(--me);font-weight:700;overflow-wrap:anywhere;line-height:1.25;text-shadow:0 1px 2px rgb(25 8 0/.9)}
+.side[data-p="1"]{--me:var(--p1)}
+.side .hollow{
+  --h:128px;display:flex;justify-content:center;align-items:center;width:var(--h);height:var(--h);margin:0 auto 12px;border-radius:50%;
+  background:radial-gradient(circle at 50% 72%,#5d351d,#2e180c 72%);
+  box-shadow:inset 0 11px 18px rgb(12 4 0/.85),0 1px 1px rgb(255 215 160/.45),0 0 0 0 var(--me);
+  transition:box-shadow .35s,transform .4s cubic-bezier(.3,2,.5,1);
+}
+.side .hollow svg{width:calc(var(--h)*.56);height:calc(var(--h)*.56);margin:0 calc(var(--h)*-.1);filter:drop-shadow(0 2px 1px rgb(20 6 0/.9))}
+.side.won .hollow{transform:scale(1.06);box-shadow:inset 0 11px 18px rgb(12 4 0/.85),0 0 0 4px var(--me),0 0 30px 4px color-mix(in srgb,var(--me),transparent 45%)}
+
+/* Ställningen i en match: en kula per vunnen rond */
+.match{width:100%;margin-top:20px;padding:11px 16px 13px;border-radius:18px;background:rgb(28 12 3/.62);box-shadow:inset 0 3px 7px rgb(10 3 0/.7),0 1px 1px rgb(255 215 160/.3)}
+.match p{margin:0 0 3px;font-size:1rem}
+.match div{display:grid;grid-template-columns:1fr auto 1fr;gap:0 14px;align-items:center}
+.match b{overflow-wrap:anywhere;line-height:1.2;color:var(--p0)}
+.match b:first-child{text-align:right}
+.match b:nth-child(3){text-align:left;color:var(--p1)}
+.match strong{font-size:1.5rem;line-height:1.2;white-space:nowrap}
+.dots{display:flex;gap:10px;margin-top:7px}
+.dots:nth-of-type(1){justify-content:end}
+.dots.r{grid-column:3}
+.dots i{position:relative;width:24px;height:24px;border-radius:50%;background:#140803;box-shadow:inset 0 3px 4px #000,0 0 0 1.5px rgb(234 223 198/.5)}
+.dots i.full::after{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgb(255 255 255/.95) 0 7%,rgb(255 255 255/.25) 16%,transparent 32%),radial-gradient(circle at 64% 76%,color-mix(in srgb,var(--g),white 45%),var(--g) 42%,color-mix(in srgb,var(--g),black 48%))}
+.dots i.new::after{animation:drop .45s 1.9s cubic-bezier(.4,0,.6,1.3) backwards}
+@keyframes drop{from{opacity:0;transform:translateY(-34px) scale(1.25)}}
+
+.next{display:grid;justify-items:center;margin-top:20px;max-width:100%}
+.next p{margin:0 0 8px;font-size:1.1rem;overflow-wrap:anywhere;text-shadow:0 1px 2px rgb(25 8 0/.9)}
+.next p b{color:var(--turn)}
+.links{display:flex;gap:28px;margin-top:10px}
+.links button{min-height:44px;padding:0 4px;font-size:1.05rem;text-decoration:underline rgb(234 223 198/.45) 2px;text-underline-offset:6px;text-shadow:0 1px 2px rgb(25 8 0/.9)}
+.links button:hover{text-decoration-color:currentColor}
+@media(max-width:640px) and (orientation:portrait){
+  #sign{padding:26px 16px 12px;border-radius:36px}
+  .wells{gap:8px}
+  #regler .text{padding:20px 20px 30px}
+  .big-button{min-width:220px}
+}
+@media(max-width:374px),(max-height:640px){
+  .side .hollow{--h:100px;margin-bottom:8px}
+  #sign{padding-top:18px}
+  #sign h2{font-size:1.8rem}
+  .wells,.next{margin-top:14px}
+  .match{margin-top:10px;padding:6px 10px 9px}
+  .match b{font-size:.9rem}.match div{gap:0 8px}
+  .links{margin-top:4px}.next p{margin-bottom:5px}
+  #sign{padding-bottom:6px}.side .hollow{--h:92px}
+}
+/* Liggande mobil: resultatet till vänster, knapparna till höger */
+@media(max-height:560px) and (orientation:landscape){
+  #sign{width:min(740px,100%);grid-template-columns:1.1fr 1fr;gap:0 24px;align-items:center;padding:16px 24px;border-radius:32px}
+  #sign .head,#sign .wells{grid-column:1}
+  #sign .right{grid-column:2;grid-row:1/3}
+  .next{margin-top:12px}.match{margin-top:0}
+  .big-button{min-height:50px}
+  #regler .text{padding-top:14px}
+  #regler .bar{padding:6px 20px 10px}
+  #regler .big-button{min-height:44px}
+}
+.right{width:100%;display:grid;justify-items:center}
+@media(forced-colors:active){.big-button,.hollow,.dots i,#sign,#regler{border:2px solid ButtonText}.dots i::after{forced-color-adjust:none}}
+</style>
+</head>
+<body>
+<main id="page" class="play">
+ <div class="top"><div class="word" id="word"></div><button type="button" id="result" hidden>Visa resultatet</button><button type="button" id="new">Nytt spel</button><button type="button" id="rules">Regler</button></div>
+ <div class="who" data-p="1"><div class="tag"></div></div>
+ <div class="board" id="board" data-turn=""></div>
+ <div class="who" data-p="0"><div class="tag"></div></div>
+</main>
+<nav id="menu" aria-label="Skissens lägen">
+ <p><strong>Skiss.</strong> Välj vad du vill se:</p>
+ <div><button data-show="regler">Regelrutan</button><button data-show="anna">Anna vinner</button><button data-show="erik">Erik vinner</button><button data-show="lika">Oavgjort</button></div>
+ <div><button data-show="m10">Match 1 – 0</button><button data-show="m11">Match 1 – 1</button><button data-show="m21">Matchen vunnen</button><button data-show="lang">Långa namn</button></div>
+ <p id="note" role="status"></p>
+</nav>
+
+<dialog class="box" id="regler" aria-labelledby="rules-title"><form method="dialog"><div class="text" id="rules-text" tabindex="0" autofocus><h2 id="rules-title">Regler</h2>
+<p>Den som har flest stenar i sitt bo när ronden är slut vinner. Boet är den stora skålen med kant i din färg.</p>
+<h3>Ditt drag</h3>
+<p>Välj en av dina sex gropar. Stenarna läggs ut en och en, motsols. Ditt eget bo får en sten när du passerar. Motståndarens bo hoppar du över.</p>
+<h3>Klassiskt eller Lavin</h3>
+<p>Spelläget avgör vad som händer när din sista sten hamnar i en grop där det redan ligger stenar. Det gäller både dina och motståndarens gropar.</p>
+<ul class="modes">
+<li><i class="glass" style="--g:#3b6fd4"></i><strong>Klassiskt</strong>, för strategen: turen går över.</li>
+<li><i class="glass" style="--g:#c5304a"></i><strong>Lavin</strong>, för våghalsen: du tar upp alla stenar i gropen och fortsätter lägga ut. Det kan bli flera varv.</li>
+</ul>
+<h3>Sista stenen i ditt bo</h3>
+<p>Du får en extratur och väljer en ny grop.</p>
+<h3>Sista stenen i en tom grop</h3>
+<p>Turen går över. Är gropen din och det ligger stenar mittemot stjäl du dem först. De hamnar i ditt bo tillsammans med din sista sten.</p>
+<h3>När ronden är slut</h3>
+<p>Ronden slutar när någon har sex tomma gropar. Den spelaren får alla stenar som ligger kvar i motståndarens gropar. Spelar ni igen är det den andras tur att börja.</p>
+</div><div class="bar"><button class="big-button">Stäng</button></div></form></dialog>
+
+<dialog class="box" id="vinst" aria-labelledby="t"><canvas id="rain2" aria-hidden="true"></canvas>
+<form method="dialog" id="sign">
+ <div class="head"><h2 id="t"></h2><p class="note" id="n"></p></div>
+ <div class="wells" id="wells" role="img"><div class="side" data-p="0"><span class="hollow"></span><span class="name"></span></div><div class="side" data-p="1"><span class="hollow"></span><span class="name"></span></div></div>
+ <div class="right"><div class="match" id="match"></div>
+ <div class="next"><p id="begins"></p><button class="big-button" value="go" id="main" autofocus></button><div class="links"><button value="change" id="change">Ändra val</button><button value="look">Se brädet</button></div></div></div>
+</form></dialog>
+
+<script>
+"use strict";
+addEventListener("DOMContentLoaded",()=>{
+const G=window.KalahaGlyphs,$=id=>document.getElementById(id),GLASS=["#c5304a","#e0912a","#2c9a69","#3b6fd4","#8c57c4","#dcd8cc"];
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const glyph=c=>`<svg class="g" viewBox="0 0 100 100" aria-hidden="true">${G[c].map(d=>`<path d="${d}"/>`).join("")}</svg>`;
+const number=n=>[...String(n)].map(glyph).join("");
+/* w = vinnare, next = vem som börjar nästa, m = vunna ronder i matchen */
+const CASES={
+ anna:{s:[29,19],w:0,note:"En klar seger.",next:1,main:"Spela igen"},
+ erik:{s:[9,39],w:1,note:"Total utklassning!",next:0,main:"Spela igen"},
+ lika:{s:[24,24],w:-1,note:"Ni samlade lika många stenar.",next:1,main:"Spela igen"},
+ m10:{s:[29,19],w:0,note:"En klar seger.",next:1,main:"Nästa rond",m:[1,0]},
+ m11:{s:[23,25],w:1,note:"Med minsta möjliga marginal!",next:0,main:"Nästa rond",m:[1,1]},
+ m21:{s:[28,20],w:0,note:"En jämn rond.",next:1,main:"Ny match",m:[2,1],done:true},
+ lang:{s:[39,33],w:0,note:"En jämn rond.",next:1,main:"Nästa rond",m:[1,0],names:["Maximilian den","Wilhelmina W W"]},
+};
+let now=null,frame=0;
+const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
+function board(c){
+ const names=c.names||["Anna","Erik"];
+ document.querySelectorAll(".tag").forEach((t,i)=>t.replaceChildren(el("b",names[1-i])));
+ const b=$("board");b.replaceChildren();
+ for(let pit=0;pit<14;pit++){const store=pit%7===6,own=pit<7?0:1,d=document.createElement("div");
+  d.className=store?"cell store":"cell";d.dataset.owner=own;
+  const at=store?[pit===6?8:1,"1 / 3","1 / 3",pit===6?1:8]:own===0?[pit+2,2,2,7-pit]:[14-pit,1,1,pit-5];
+  ["--c","--r","--mc","--mr"].forEach((n,i)=>d.style.setProperty(n,at[i]));
+  d.innerHTML='<span class="well"></span>'+(store?`<span class="num">${number(c.s[own])}</span>`:"");
+  if(store){const w=d.firstChild,n=c.s[own];for(let i=0;i<n;i++){const r=Math.sqrt((i+.35)/Math.max(n,26)),a=i*2.39996+pit,s=document.createElement("i");
+   s.className="glass";s.style.cssText=`--g:${GLASS[i*5%6]};left:${50+Math.cos(a)*r*36}%;top:${50+Math.sin(a)*r*38}%`;w.append(s)}}
+  b.append(d)}
+}
+function show(key){
+ $("note").textContent="";
+ if(key==="regler"){$("regler").showModal();$("rules-text").scrollTop=0;fade();return}
+ const c=now=CASES[key],names=c.names||["Anna","Erik"],draw=c.w<0;board(c);
+ $("t").textContent=draw?"Oavgjort!":c.done?`${names[c.w]} vinner matchen!`:`${names[c.w]} vinner${c.m?" ronden":""}!`;
+ $("sign").style.setProperty("--win",draw?"var(--bone)":`var(--p${c.w})`);
+ $("sign").style.setProperty("--turn",`var(--p${c.next})`);
+ $("n").textContent=c.note;
+ $("wells").setAttribute("aria-label",names.map((n,i)=>`${n}: ${c.s[i]} stenar.`).join(" "));
+ document.querySelectorAll(".side").forEach((s,i)=>{s.classList.remove("won");s.querySelector(".name").textContent=names[i]});
+ const m=$("match");m.hidden=!c.m;
+ if(c.m){const line=document.createElement("div");line.append(el("b",names[0]),el("strong",`${c.m[0]} – ${c.m[1]}`),el("b",names[1]));
+  c.m.forEach((won,p)=>{const d=document.createElement("span");d.className=p?"dots r":"dots";d.setAttribute("aria-hidden","true");d.style.cssText=p?"justify-content:start":"justify-content:end";
+   for(let i=0;i<2;i++){const k=p?i:1-i,h=document.createElement("i");if(k<won){h.className="full"+(p===c.w&&k===won-1?" new":"");h.style.setProperty("--g",p?GLASS[3]:GLASS[1])}d.append(h)}
+   line.append(d)});
+  m.replaceChildren(el("p",c.done?"Matchen slutade":"Ställning i matchen"),line)}
+ $("begins").replaceChildren(el("b",names[c.next])," börjar");
+ $("main").textContent=c.main;$("change").hidden=Boolean(c.m&&!c.done);
+ $("result").hidden=true;$("vinst").returnValue="";$("vinst").showModal();celebrate(c.s,draw);
+}
+function celebrate(scores,draw){
+ cancelAnimationFrame(frame);
+ const sides=[...document.querySelectorAll(".side")],most=Math.max(...scores),shown=[-1,-1];
+ const put=part=>sides.forEach((s,p)=>{const v=Math.min(scores[p],Math.round(most*part));if(v!==shown[p]){shown[p]=v;s.querySelector(".hollow").innerHTML=number(v)}
+  s.classList.toggle("won",part===1&&!draw&&scores[p]===most)});
+ put(calm.matches?1:0);if(calm.matches)return;
+ const canvas=$("rain2"),pen=canvas.getContext("2d"),dpr=devicePixelRatio||1,width=innerWidth,height=innerHeight,card=$("sign");
+ canvas.width=width*dpr;canvas.height=height*dpr;pen.scale(dpr,dpr);
+ const left=card.offsetLeft,top=card.offsetTop,right=left+card.offsetWidth,size=Math.max(9,Math.min(16,width/60));
+ const balls=draw?[]:Array.from({length:Math.round(Math.min(90,30+width/20))},(_,i)=>({x:Math.random()*width,y:-size-Math.random()*height*.3,vx:(Math.random()-.5)*260,vy:0,r:size*(.8+Math.random()*.4),wait:Math.random()*1.3,image:ball(GLASS[i%6],size*2*dpr)}));
+ const begin=performance.now();let last=begin;
+ (function tick(t){const time=Math.max(0,t-begin)/1000,dt=Math.min(.033,Math.max(0,t-last)/1000);last=t;
+  put(Math.min(1,Math.max(0,time-.3)/1.6));pen.clearRect(0,0,width,height);pen.globalAlpha=Math.max(0,Math.min(1,(3.6-time)/.6));
+  for(const b of balls){if(time<b.wait)continue;const before=b.y+b.r;b.vy+=2000*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+   const floor=(before<=top&&b.x>left&&b.x<right?top:height)-b.r;if(b.y>floor&&b.vy>0){b.y=floor;b.vy*=-.55}
+   pen.drawImage(b.image,b.x-b.r,b.y-b.r,b.r*2,b.r*2)}
+  if(time<3.6)frame=requestAnimationFrame(tick)})(begin);
+}
+function ball(color,size){const c=document.createElement("canvas");c.width=c.height=Math.ceil(size);const pen=c.getContext("2d");pen.scale(c.width,c.width);
+ const on=(x,y,r,stops)=>{const g=pen.createRadialGradient(x,y,0,x,y,r);stops.forEach(([a,k])=>g.addColorStop(a,k));pen.fillStyle=g;pen.beginPath();pen.arc(.5,.5,.49,0,7);pen.fill()};
+ on(.5,.5,.5,[[0,color],[1,color]]);
+ on(.64,.76,.85,[[0,"rgb(255 255 255 / .45)"],[.42,"rgb(255 255 255 / 0)"],[.43,"rgb(0 0 0 / 0)"],[1,"rgb(0 0 0 / .5)"]]);
+ on(.32,.26,.32,[[0,"rgb(255 255 255 / .95)"],[.22,"rgb(255 255 255 / .9)"],[.5,"rgb(255 255 255 / .25)"],[1,"rgb(255 255 255 / 0)"]]);return c}
+$("vinst").addEventListener("close",()=>{cancelAnimationFrame(frame);const v=$("vinst").returnValue;
+ $("note").textContent=v==="go"?`I spelet börjar ${$("main").textContent==="Ny match"?"en ny match":"nästa rond"} direkt här.`:v==="change"?"I spelet kommer startskärmen här.":"";
+ $("result").hidden=v==="go"||v==="change"});
+$("result").onclick=()=>show(Object.keys(CASES).find(k=>CASES[k]===now));
+const text=$("rules-text"),fade=()=>text.classList.toggle("end",text.scrollTop+text.clientHeight>=text.scrollHeight-4);
+text.addEventListener("scroll",fade);addEventListener("resize",fade);
+let outside=false;$("regler").onpointerdown=e=>{outside=e.target===e.currentTarget};$("regler").onclick=e=>{if(outside&&e.target===e.currentTarget)e.target.close()};
+$("rules").onclick=()=>show("regler");$("new").onclick=()=>{$("note").textContent="I spelet kommer startskärmen här."};
+document.querySelectorAll("[data-show]").forEach(b=>{b.onclick=()=>show(b.dataset.show)});
+$("word").innerHTML=[..."KALAHA"].map(glyph).join("")+"<i>Klassiskt</i>";
+board(CASES.anna);
+if(CASES[location.hash.slice(1)]||location.hash==="#regler")show(location.hash.slice(1));
+});
+</script>
+</body>
+</html>
