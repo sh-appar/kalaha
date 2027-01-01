@@ -33,6 +33,7 @@ svg.g{fill:currentColor;display:block;width:100%;height:100%}
 .field:focus-within{background:rgb(0 0 0/.34);box-shadow:inset 0 0 0 3px var(--me)}
 .field input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;color:var(--me);caret-color:var(--bone);font-weight:700;font-size:var(--fit,1em)}
 .field input:focus{font-size:max(16px,1em)}
+.field input{text-overflow:ellipsis}.field:has(input:focus-visible){outline:3px solid #fff;outline-offset:3px}
 .field input::placeholder{color:var(--me);opacity:.85;font-weight:400}
 .field svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .tag{max-width:100%;padding:9px 16px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .3s,color .3s}.tag b{font-weight:700;font-size:var(--fit,1em)}
@@ -47,9 +48,9 @@ box-shadow:inset 0 2px 1px rgb(255 220 170/.45),inset 0 -5px 8px rgb(30 12 0/.5)
 .cell{position:relative;grid-column:var(--c);grid-row:var(--r);height:var(--pit);border-radius:50%;--me:var(--p0);cursor:default}.cell[data-o="1"]{--me:var(--p1)}
 .store{height:auto}
 .well{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 72%,#6b3f22,var(--well) 72%);box-shadow:inset 0 calc(var(--pit)*.09) calc(var(--pit)*.15) rgb(15 5 0/.8),0 1px 1px rgb(255 215 160/.4);transition:inset .5s,transform .2s}
-.store .well{border-radius:calc(var(--pit)*.55)}
+.store .well{border-radius:calc(var(--pit)*.55)}.store .well::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid color-mix(in srgb,var(--me),transparent 35%)}
 .num{position:absolute;left:0;right:0;display:flex;justify-content:center;height:calc(var(--pit)*.5);color:var(--me);transition:opacity .4s .5s}
-.num svg{width:auto;height:100%;margin:0 calc(var(--pit)*-.1);filter:drop-shadow(0 2px 1px rgb(30 10 0/.9))}
+.num svg{width:auto;height:100%;margin:0 calc(var(--pit)*-.1);filter:drop-shadow(0 0 2px rgb(30 10 0/.85)) drop-shadow(0 2px 1px rgb(30 10 0/.9))}
 .store[data-o="1"] .num{top:0}.store[data-o="0"] .num{bottom:0}.start .num{opacity:0;transition:none}
 .play .store[data-o="1"] .well{inset:calc(var(--pit)*.58) 0 0}.play .store[data-o="0"] .well{inset:0 0 calc(var(--pit)*.58)}
 .can{cursor:pointer}.can .well::after{content:"";position:absolute;inset:0;border-radius:50%;border:max(3px,calc(var(--pit)*.03)) solid var(--me)}
@@ -82,16 +83,17 @@ fieldset{min-width:0;border:0;margin:0;padding:0}legend{padding:0;margin-bottom:
 /* Starta: en bricka i färgen för den som börjar */
 .foot{grid-area:foot;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:var(--air)}
 #go{min-width:200px;height:58px;padding:0 36px 3px;border-radius:12px;background:linear-gradient(color-mix(in srgb,var(--turn),white 22%),var(--turn) 45%);color:var(--ink);font-size:1.5rem;font-weight:700;box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--turn),black 30%),inset 0 1px 1px rgb(255 255 255/.7),0 12px 18px -6px rgb(0 0 0/.6);transition:transform .15s,filter .15s,background-color .3s}
-#go:hover{filter:brightness(1.08);transform:translateY(-2px)}#go:active{transform:translateY(2px);filter:brightness(.95)}
+#go:focus-visible{outline-offset:2px;border-radius:12px}#go:hover{filter:brightness(1.08);transform:translateY(-2px)}#go:active{transform:translateY(2px);filter:brightness(.95)}
 .first{margin:0;font-size:1.15rem;line-height:1.3;text-align:center}.first b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;color:var(--turn);font-weight:700}.first span{display:block;font-size:1rem;opacity:.9;text-wrap:balance}
 
 /* På väg tillbaka väntar valen tills brädet har flyttat sig ur vägen */
 .moving{overflow:clip}.moving .start :is(.choices,.foot){animation:arrive .25s .3s backwards}@keyframes arrive{from{opacity:0;translate:0 8px}}
 
 /* Regelrutan är dagens, den ritas om i ett senare steg */
-dialog{width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:28px;border:0;border-radius:20px;background:#f5ead6;color:#33200f;color-scheme:light;font-size:1.1rem;line-height:1.45;overscroll-behavior:contain}
+dialog{width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;overflow:hidden;border:0;border-radius:20px;background:#f5ead6;color:#33200f;color-scheme:light;font-size:1.1rem;line-height:1.45;overscroll-behavior:contain}
+dialog[open]{display:flex}dialog form{display:flex;flex-direction:column;min-height:0;width:100%}.text{overflow:auto;padding:28px 28px 20px;overscroll-behavior:contain;text-wrap:pretty}.text:focus-visible{outline-offset:-4px;border-radius:20px}
 dialog::backdrop{background:rgb(6 20 18/.68)}dialog h2{margin:0 0 10px;font-size:1.8rem;line-height:1.15}dialog h3{margin:16px 0 2px;font-size:1.15rem}dialog p{margin:0}dialog p+p{margin-top:8px}dialog li+li{margin-top:6px}dialog ul{margin:4px 0 0;padding-left:1.2em}
-dialog button{display:block;margin:24px 0 0 auto;min-height:44px;padding:0 20px;border-radius:12px;background:#1d4740;color:#fff;font-weight:700}dialog :focus-visible{outline-color:#1d4740}
+dialog button{flex:none;align-self:end;margin:12px 20px 16px;min-height:44px;padding:0 20px;border-radius:12px;background:#1d4740;color:#fff;font-weight:700}dialog :focus-visible{outline-color:#1d4740}
 
 /* Smalare eller lägre fönster: nedre namnet i hörnet bredvid Starta */
 @media(max-width:1180px),(max-height:690px){
@@ -117,7 +119,7 @@ body{padding:6px 14px 14px;place-content:center}
 .top{gap:16px;height:44px;margin-bottom:2px}.start .top{justify-content:flex-end;justify-self:stretch}.start #back{margin-right:auto}.top button{font-size:1.05rem}
 .word svg{width:23px;height:23px;margin:0 -3px}.word i{margin-left:8px;font-size:.95rem}
 .who[data-p],.start .who[data-p]{grid-area:names;align-self:auto;height:44px;margin:0 0 14px;font-size:1.1rem;justify-self:end;width:calc(50% - 6px)}.start .who[data-p="1"],.play .who[data-p="1"]{justify-self:start}.play .who[data-p="0"]{grid-area:names;margin:0 0 14px}
-.start .field{width:100%;padding:0 9px;gap:5px}.field svg{width:16px;height:16px}.tag{padding:8px 12px}.play .who[data-p="0"]{justify-content:end}.tag i{display:none}
+.start .field{width:100%;padding:0 9px;gap:5px}.field svg{width:16px;height:16px}.tag{padding:8px 12px}.play .who[data-p="0"]{justify-content:end}
 .board{justify-self:start;align-self:start;grid-template-columns:repeat(2,var(--pit));grid-auto-rows:var(--pit);gap:calc(var(--pit)*.1) calc(var(--pit)*.3);padding:calc(var(--pit)*.22) calc(var(--pit)*.26);margin-bottom:8px}
 .play .board{justify-self:center}
 .cell{grid-column:var(--mc);grid-row:var(--mr)}
@@ -128,15 +130,26 @@ body{padding:6px 14px 14px;place-content:center}
 .opt{font-size:1.1rem;gap:10px}
 
 .foot{justify-self:stretch;align-items:stretch;gap:6px;margin-top:12px;min-height:0}#go{width:100%;height:56px}.first{max-width:none;text-align:center;line-height:1.2}.first b{max-width:calc(100% - 4em)}}
-@media(max-height:620px) and (orientation:portrait){#page .pair{display:flex;gap:22px}#page .pair:has([name=mode],[name=match]){display:block}.opt{min-height:42px}.unit{position:absolute;clip-path:inset(50%)}}
+@media(max-height:620px) and (orientation:portrait){#page .pair{display:flex;gap:22px}#page .pair:has([name=mode],[name=match]){display:block}.choices{gap:5px}legend{margin:0;line-height:1.25}.unit{position:absolute;clip-path:inset(50%)}}
 @media(max-width:374px){.word i{display:none}.choices{margin-left:14px}}
-@media(max-height:560px) and (max-width:650px) and (orientation:landscape){#page.start{--pit:min((100vw - 32px)/9.63,(100dvh - 206px)/2.66);width:calc(100vw - 32px)}.word{display:none}.start .field{width:8em}.start .who[data-p="0"]{margin-left:6px}.start .top{gap:12px}.field svg{display:none}.choices{gap:12px}.opt{gap:7px}#go{min-width:0;height:44px;padding:0 10px 3px}.first{width:8.4em;font-size:.95rem}.first span{font-size:.85rem;line-height:1.15}}
+@media(max-height:560px) and (max-width:650px) and (orientation:landscape){#page.start{--pit:min((100vw - 32px)/9.63,(100dvh - 206px)/2.66);width:calc(100vw - 32px)}.word{display:none}.start .field{width:9em;padding:0 7px;gap:3px}.field svg{width:13px;height:13px}.start .who[data-p="0"]{margin-left:6px}.start .top{gap:12px}.choices{gap:12px}.opt{gap:7px}#go{min-width:0;height:44px;padding:0 10px 3px}.first{width:8.4em;font-size:.95rem}.first span{font-size:.85rem;line-height:1.15}}
 @media(min-width:700px) and (max-aspect-ratio:9/10){.choices{margin-left:56px}.opt{font-size:1.25rem}legend{font-size:1.2rem}#go{width:min(100%,420px);margin:auto}}
+/* Stor text i webbläsaren: allt läggs under vartannat och sidan får rullas */
+.big body{overflow-x:visible;grid-template-columns:100%;place-content:safe center stretch;padding:14px}
+.big #page#page{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.big #page#page:not(.x) :is(.top,.who,.choices,.foot,.board){margin:0;align-self:center}
+.big #page#page .top{height:auto;flex-wrap:wrap;justify-content:center;gap:8px 20px;align-self:stretch}.big .word{margin:0!important}
+.big #page#page .who{height:auto;width:auto;max-width:100%}.big #page#page .field{width:min(12em,100%);height:auto;min-height:44px;padding:6px 10px}
+.big #page#page .choices{flex-flow:row wrap;justify-content:center;gap:16px 40px}.big .pair{display:block!important}.big .unit{position:static!important;clip-path:none!important}
+.big #page#page .foot{width:100%;align-items:center}.big #page #go{width:auto;height:auto;min-height:58px;padding:10px 32px 13px}.big #page .first{width:auto;max-width:100%}.big #page .first b{max-width:100%}
+.big .play .board{margin-block:4px 8px}
+/* Windows högkontrast tar bort färger och skuggor, så formerna behöver riktiga kanter */
+@media(forced-colors:active){.field,.hole,#go,.well,.tag.on{border:2px solid ButtonText}.field:focus-within{outline:3px solid Highlight}.opt input:checked~.hole{background:Highlight;forced-color-adjust:none}.stone,.hole .glass{forced-color-adjust:none}.can .well::after{border-color:Highlight}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <h1 class="sr">Kalaha</h1>
 <main id="page" class="start">
- <div class="top"><div class="word only-play" id="word"></div><button id="back" class="only-start" hidden>Tillbaka till ronden</button><button id="rules">Regler</button><button id="new" class="only-play">Nytt spel</button></div>
+ <div class="top"><div class="word only-play" id="word"></div><button id="back" class="only-start" hidden>Tillbaka till ronden</button><button id="new" class="only-play">Nytt spel</button><button id="rules">Regler</button></div>
  <div class="who" data-p="1"><label class="field only-start"><span class="sr">Namn på spelare 2</span><input maxlength="14" placeholder="Spelare 2" autocomplete="off" spellcheck="false" enterkeyhint="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4.2L13.6 3.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L7.2 16zM11.8 5l3.2 3.2"/></svg></label><div class="tag only-play"></div></div>
  <div class="board" id="board"><div id="stones"></div></div>
  <div class="who" data-p="0"><label class="field only-start"><span class="sr">Namn på spelare 1</span><input maxlength="14" placeholder="Spelare 1" autocomplete="off" spellcheck="false" enterkeyhint="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4.2L13.6 3.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L7.2 16zM11.8 5l3.2 3.2"/></svg></label><div class="tag only-play"></div></div>
@@ -148,27 +161,27 @@ body{padding:6px 14px 14px;place-content:center}
  <div class="foot only-start"><p class="first" id="first"></p><button id="go" aria-describedby="first">Starta</button></div>
  <p class="sr" id="live" aria-live="polite"></p>
 </main>
-<dialog id="rules-dialog" aria-labelledby="rules-title"><form method="dialog"><h2 id="rules-title">Regler</h2>
-<p>Den som har flest stenar i sitt bo när ronden är slut vinner. Boet är den stora skålen i din färg.</p>
+<dialog id="rules-dialog" aria-labelledby="rules-title"><form method="dialog"><div class="text" id="rules-text" tabindex="0" autofocus><h2 id="rules-title">Regler</h2>
+<p>Den som har flest stenar i sitt bo när ronden är slut vinner. Boet är den stora skålen med kant i din färg.</p>
 <h3>Ditt drag</h3>
 <p>Välj en av dina sex gropar. Stenarna läggs ut en och en, motsols. Ditt eget bo får en sten när du passerar. Motståndarens bo hoppar du över.</p>
-<h3>Sista stenen i ditt bo</h3>
-<p>Du får en extratur och väljer en ny grop.</p>
-<h3>Sista stenen i en tom grop</h3>
-<p>Turen går över. Är gropen din och det ligger stenar mittemot stjäl du dem först. De hamnar i ditt bo tillsammans med din sista sten.</p>
-<h3>Sista stenen i en grop med stenar</h3>
-<p>Här skiljer sig spellägena åt. Det gäller både dina och motståndarens gropar.</p>
+<h3>Klassiskt eller Lavin</h3>
+<p>Spelläget avgör vad som händer när din sista sten hamnar i en grop där det redan ligger stenar. Det gäller både dina och motståndarens gropar.</p>
 <ul>
 <li><strong>Klassiskt</strong>, för strategen: turen går över.</li>
 <li><strong>Lavin</strong>, för våghalsen: du tar upp alla stenar i gropen och fortsätter lägga ut. Det kan bli flera varv.</li>
 </ul>
+<h3>Sista stenen i ditt bo</h3>
+<p>Du får en extratur och väljer en ny grop.</p>
+<h3>Sista stenen i en tom grop</h3>
+<p>Turen går över. Är gropen din och det ligger stenar mittemot stjäl du dem först. De hamnar i ditt bo tillsammans med din sista sten.</p>
 <h3>När ronden är slut</h3>
 <p>Ronden slutar när någon har sex tomma gropar. Den spelaren får alla stenar som ligger kvar i motståndarens gropar.</p>
 <h3>En rond eller bäst av tre</h3>
 <ul>
 <li><strong>Bara en:</strong> ni spelar en rond. Spelar ni igen är det den andras tur att börja.</li>
 <li><strong>Bäst av tre:</strong> den som först vinner två ronder vinner matchen. Blir en rond oavgjord spelar ni om den. Ni turas om att börja. Behövs en tredje rond börjar den som har samlat flest stenar i matchen. Har ni lika många avgör slumpen.</li>
-</ul><button>Stäng</button></form></dialog>
+</ul></div><button>Stäng</button></form></dialog>
 <script>
 const $=i=>document.getElementById(i),page=$('page'),board=$('board'),layer=$('stones');
 const C=["#c5304a","#e0912a","#2c9a69","#3b6fd4","#8c57c4","#dcd8cc"];
@@ -178,12 +191,14 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const fields=[0,1].map(p=>document.querySelector(`.who[data-p="${p}"] input`)),tags=[0,1].map(p=>document.querySelector(`.who[data-p="${p}"] .tag`));
 const pick=name=>document.querySelector(`input[name=${name}]:checked`).value;
 const nameOf=p=>fields[p].value.replace(/\s+/g,' ').trim()||`Spelare ${p+1}`;
-let game=null,lastStarter=1,n=4,stones=[]; // game: partiet som pågår, med sina egna val
+// Heter båda lika dant läggs färgen till
+const who=p=>nameOf(p)+(nameOf(0).toLowerCase()===nameOf(1).toLowerCase()?[' (gul)',' (blå)'][p]:'');
+let game=null,lastStarter=1,n=4,stones=[],busy=false; // game: partiet som pågår, med sina egna val
 
 /* Valen och namnen minns till nästa gång, om webbläsaren tillåter det */
 const KEY='kalaha-skiss';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({names:fields.map(f=>f.value),stones:pick('stones'),mode:pick('mode'),match:pick('match')}))}catch{}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({names:fields.map(f=>f.value),stones:pick('stones'),mode:pick('mode'),match:pick('match'),starter:lastStarter}))}catch{}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return;if(s.starter===0)lastStarter=0;
  fields.forEach((f,p)=>f.value=String(s.names?.[p]??'').slice(0,14));
  for(const k of['stones','mode','match'])document.querySelectorAll(`input[name=${k}]`).forEach(r=>{if(r.value===s[k])r.checked=true})}catch{}}
 
@@ -194,7 +209,7 @@ for(const p of[13,12,11,10,9,8,7,0,1,2,3,4,5,6]){const store=p%7===6,o=p<7?0:1,e
  ['--c','--r','--mc','--mr'].forEach((k,i)=>e.style.setProperty(k,v[i]));
  e.innerHTML='<span class="well"></span>'+(store?`<span class="num">${glyph(0)}</span>`:'');
  if(store)e.setAttribute('role','img');
- else e.onclick=()=>{if(game&&o===game.turn){game.turn=1-o;show();say(`${nameOf(1-o)} spelar.`)}}; // skissen byter bara tur
+ else e.onclick=()=>{if(game&&!busy&&o===game.turn){lastStarter=game.starter;save();game.turn=1-o;show();say(`${who(1-o)} spelar.`)}}; // skissen byter bara tur
  board.insertBefore(e,layer);cells[p]=e}
 $('word').innerHTML=[...'KALAHA'].map(glyph).join('')+'<i></i>';
 const upright=matchMedia('(max-aspect-ratio:9/10),(max-width:640px) and (orientation:portrait)');
@@ -214,7 +229,7 @@ const PILE={4:[[-.11,-.1],[.11,-.08],[.08,.13],[-.13,.11]],6:0};PILE[6]=[...PILE
 function spot(i,start,pit){const s=stones[i],k=i>>1,upper=i%2;let x,y;
  if(upper&&start){const c=cells[k%2?13:6],j=k>>1,r=Math.sqrt((j+.35)/26),a=j*2.39996+k%2;
   x=c.offsetLeft+c.offsetWidth/2+Math.cos(a)*r*c.offsetWidth*.37;y=c.offsetTop+c.offsetHeight/2+Math.sin(a)*r*c.offsetHeight*.39}
- else{const q=k%6,c=cells[upper?12-q:q],[px,py]=PILE[n][k/6|0];t=q*1.7+upper,u=px+s.j[0]*.05,v=py+s.j[1]*.05;x=c.offsetLeft+pit*(.5+u*Math.cos(t)-v*Math.sin(t));y=c.offsetTop+pit*(.5+u*Math.sin(t)+v*Math.cos(t))}
+ else{const q=k%6,c=cells[upper?12-q:q],[px,py]=PILE[n][k/6|0],t=q*1.7+upper,u=px+s.j[0]*.05,v=py+s.j[1]*.05;x=c.offsetLeft+pit*(.5+u*Math.cos(t)-v*Math.sin(t));y=c.offsetTop+pit*(.5+u*Math.sin(t)+v*Math.cos(t))}
  return[x,y]}
 const at=([x,y],size,lift=0)=>`translate(${x.toFixed(1)}px,${(y-lift).toFixed(1)}px) scale(${size.toFixed(3)})`;
 const LIFT=()=>cells[0].offsetWidth;
@@ -244,14 +259,16 @@ function pour(){const pit=cells[0].offsetWidth;
 function fit(el,box,need){el.style.removeProperty('--fit');const have=box();let w=need();if(w>have){const size=parseFloat(getComputedStyle(el).fontSize);el.style.setProperty('--fit',Math.max(11,Math.floor(size*have/w*10)/10-.2)+'px')}}
 const ruler=document.createElement('canvas').getContext('2d');
 function fitNames(){fields.forEach(f=>{if(f.offsetWidth)fit(f,()=>f.clientWidth-2,()=>{const s=getComputedStyle(f);ruler.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;return ruler.measureText(f.value).width})});
- tags.forEach(t=>{const b=t.querySelector('b');if(b&&t.offsetWidth)fit(b,()=>t.parentElement.clientWidth-(t.scrollWidth-b.offsetWidth),()=>b.offsetWidth)})}
+ tags.forEach(t=>{const b=t.querySelector('b'),i=t.querySelector('i');if(!b||!t.offsetWidth)return;
+  // "Din tur" visas bara när hela namnet får plats intill
+  if(i){i.hidden=false;b.style.removeProperty('--fit');i.hidden=t.scrollWidth>t.parentElement.clientWidth||t.scrollWidth>t.clientWidth+1}fit(b,()=>t.parentElement.clientWidth-(t.scrollWidth-b.offsetWidth),()=>b.offsetWidth)})}
 
 function show(){const play=page.classList.contains('play'),t=play?game.turn:1-lastStarter;
  board.dataset.t=t;page.style.setProperty('--turn',`var(--p${t})`);board.inert=!play;
- cells.forEach((c,p)=>{const o=p<7?0:1;if(p%7===6)return c.setAttribute('aria-label',`Bo för ${nameOf(o)}, 0 stenar`);
-  const can=play&&o===t;c.classList.toggle('can',can);c.setAttribute('aria-disabled',!can);c.setAttribute('aria-label',`${nameOf(o)}, grop ${p%7+1}, ${n} stenar`)});
- tags.forEach((g,p)=>{const b=document.createElement('b');b.textContent=nameOf(p);g.replaceChildren(b);g.classList.toggle('on',p===t);if(p===t)g.insertAdjacentHTML('beforeend','<i>Din tur</i>')});
- const b=document.createElement('b');b.textContent=nameOf(1-lastStarter);$('first').replaceChildren(b,' börjar');
+ cells.forEach((c,p)=>{const o=p<7?0:1;if(p%7===6)return c.setAttribute('aria-label',`Bo för ${who(o)}, 0 stenar`);
+  const can=play&&o===t;c.classList.toggle('can',can);c.setAttribute('aria-disabled',!can);c.tabIndex=can?0:-1;c.setAttribute('aria-label',`${who(o)}, grop ${p%7+1}, ${n} stenar`)});
+ tags.forEach((g,p)=>{const b=document.createElement('b');b.textContent=nameOf(p);g.replaceChildren(b);g.classList.toggle('on',p===t);if(p===t)g.insertAdjacentHTML('beforeend',' <i>Din tur</i>')});
+ const b=document.createElement('b');b.textContent=who(1-lastStarter);$('first').replaceChildren(b,' börjar');
  if(game)$('first').insertAdjacentHTML('beforeend',`<span>${game.best?'Matchen':'Ronden'} ni spelar nu avslutas då.</span>`);
  if(game)document.querySelector('.word i').textContent=game.mode+(game.best?', rond 1':'');$('back').hidden=!game;$('back').textContent=game?.best?'Tillbaka till matchen':'Tillbaka till ronden';page.classList.toggle('resume',!!game);fitNames()}
 
@@ -259,19 +276,22 @@ function show(){const play=page.classList.contains('play'),t=play?game.turn:1-la
 function go(to,opening){const from=board.getBoundingClientRect();page.classList.remove('start','play');page.classList.add(to);show();
  const r=board.getBoundingClientRect(),k=from.height/r.height;
  if(!calm.matches){const root=document.documentElement;root.classList.add('moving');clearTimeout(go.t);go.t=setTimeout(()=>root.classList.remove('moving'),600);board.animate([{transform:`translate(${from.left-r.left}px,${from.top-r.top}px) scale(${k})`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.25,1)'})}
- if(opening){lay(true);if(!calm.matches)pour()}else lay();scrollTo(0,0)}
+ if(opening){lay(true);if(!calm.matches){pour();busy=true;clearTimeout(go.b);go.b=setTimeout(()=>{busy=false},LEAD+SPREAD+FLIGHT)}}else lay();scrollTo(0,0)}
 const firstPit=()=>cells[game.turn*7].focus({preventScroll:true});
-function start(){const turn=1-lastStarter;lastStarter=turn;game={n:+pick('stones'),mode:pick('mode'),best:pick('match')!=='Bara en',turn};save();letters();go('play',true);firstPit();say(`Nytt spel, ${game.mode}${game.best?', bäst av tre':''}. ${nameOf(turn)} börjar.`)}
-function back(){if(!game)return;const fresh=n===game.n?[]:stock(game.n);go('play');drop(fresh);firstPit();say(`${game.best?'Matchen':'Ronden'} fortsätter. ${nameOf(game.turn)} spelar.`)}
+function start(){const turn=1-lastStarter;game={starter:turn,n:+pick('stones'),mode:pick('mode'),best:pick('match')!=='Bara en',turn};save();letters();go('play',true);firstPit();say(`Nytt spel, ${game.mode}${game.best?', bäst av tre':''}. ${who(turn)} börjar.`)}
+function back(){if(!game)return;const fresh=n===game.n?[]:stock(game.n);go('play');drop(fresh);firstPit();say(`${game.best?'Matchen':'Ronden'} fortsätter. ${who(game.turn)} spelar.`)}
 $('go').onclick=start;$('back').onclick=back;
-$('new').onclick=()=>{const want=+pick('stones');const fresh=n===want?[]:stock(want);go('start');drop(fresh);$('go').focus({preventScroll:true})};
-$('rules').onclick=()=>{$('rules-dialog').showModal();$('rules-dialog').scrollTop=0};
-$('rules-dialog').onclick=e=>{if(e.target===e.currentTarget)e.target.close()};
-addEventListener('keydown',e=>{if(!page.classList.contains('start')||$('rules-dialog').open)return;
- if(e.key==='Escape')back();
- // Enter i ett namnfält går till Starta. Är inget valt startar Enter direkt.
- else if(e.key==='Enter'&&!e.isComposing){if(fields.includes(e.target)){e.preventDefault();$('go').focus()}else if(e.target===document.body||e.target.matches?.('.opt input')){e.preventDefault();start()}}});
-fields.forEach(f=>{f.oninput=()=>{save();show()};f.onblur=()=>{f.value=f.value.replace(/\s+/g,' ').trim();save();show()}});
+$('new').onclick=()=>{const want=+pick('stones');const fresh=n===want?[]:stock(want);go('start');drop(fresh);say('');$('back').focus({preventScroll:true})};
+$('rules').onclick=()=>{$('rules-dialog').showModal();$('rules-text').scrollTop=0};
+// Stängs av ett klick som både börjar och slutar utanför rutan
+let outside=false;$('rules-dialog').onpointerdown=e=>{outside=e.target===e.currentTarget};$('rules-dialog').onclick=e=>{if(outside&&e.target===e.currentTarget)e.target.close()};
+// En nedhållen tangent får aldrig trycka på nästa knapp som råkar få fokus
+addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()},true);
+addEventListener('keydown',e=>{if(e.defaultPrevented||!page.classList.contains('start')||$('rules-dialog').open)return;
+ if(e.key==='Escape'){if(fields.includes(e.target)){e.target.value=e.target.dataset.old;e.target.blur()}else back()}
+ // Enter i ett namnfält går till Starta. Pågår ingen rond startar Enter direkt, annars krävs Starta.
+ else if(e.key==='Enter'&&!e.isComposing){if(fields.includes(e.target)){e.preventDefault();$('go').focus()}else if(!game&&(e.target===document.body||e.target.matches?.('.opt input'))){e.preventDefault();start()}}});
+fields.forEach(f=>{f.onfocus=()=>{f.dataset.old=f.value};f.oninput=()=>{save();show()};f.onblur=()=>{f.value=f.value.replace(/\s+/g,' ').trim();save();show()}});
 
 /* Glaskulan rullar till det hål man väljer */
 const marble=color=>{const m=document.createElement('span');m.className='glass';m.style.setProperty('--g',color);return m};
@@ -281,6 +301,7 @@ const marble=color=>{const m=document.createElement('span');m.className='glass';
   if(name==='stones'){const fresh=stock(+r.value);lay();drop(fresh)}save();show()});
  m.place=()=>hole().append(m);(window.marbles??=[]).push(m)});
 
+document.documentElement.classList.toggle('big',parseFloat(getComputedStyle(document.documentElement).fontSize)>=22);
 load();marbles.forEach(m=>m.place());stock(+pick('stones'));letters();show();lay(true);stones.forEach(s=>s.el.style.transition='');
 upright.onchange=letters;new ResizeObserver(()=>{lay(true);fitNames()}).observe(board);
 </script></body></html>
