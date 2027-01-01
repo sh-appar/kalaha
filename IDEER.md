@@ -13,6 +13,10 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 Bestämt om startskärmen:
 - KALAHA ligger i de övre groparna. I de nedre ligger så många stenar som man har valt.
 - En vanlig startknapp i färgen för den som börjar, med namnet intill.
+- Valen ligger samlade i mitten under brädet, med Starta centrerad under. På liggande mobil ligger de till vänster och Starta till höger.
+- Texterna vid spellägena: Klassiskt "För strategen", Lavin "För våghalsen". Ingen text vid 4 och 6 stenar, efter många förslag.
+- Inga kulor i bokstäverna KALAHA.
+- Vid byte mellan 4 och 6 trillar två stenar ner i varje grop eller plockas bort. De andra ligger still.
 - Spelet minns namnen, antalet stenar och spelläget till nästa gång. Skissen minns även "Visa antal stenar".
 - Efter ett parti startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
 - "Nytt spel" mitt i ett parti avslutar det först när man trycker på Starta. Till dess går det att gå tillbaka.
