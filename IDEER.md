@@ -5,7 +5,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
 
-1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Väntar på användarens omdöme.
+1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
 2. **Välja typsnitt.** Skissen lånar Gill Sans, som inte får följa med spelet. Välj inte ett mycket brett typsnitt, för då blir det trångt på små mobiler. Fråga innan något laddas ner.
 3. **Rita regelrutan och vinstrutan** i samma stil. Skissen visar dagens regelruta. Därefter kan två fristående granskare titta på allt, om användaren vill.
 4. **Bygga in allt i spelet.**
