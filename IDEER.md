@@ -5,9 +5,9 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
 
-1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
+1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Kvar att rita in: valet "Ett parti" eller "Bäst av tre" (se Match i tre ronder). Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
 2. **Välja typsnitt.** Skissen lånar Gill Sans, som inte får följa med spelet. Välj inte ett mycket brett typsnitt, för då blir det trångt på små mobiler. Fråga innan något laddas ner.
-3. **Rita regelrutan och vinstrutan** i samma stil. Skissen visar dagens regelruta. Därefter kan två fristående granskare titta på allt, om användaren vill.
+3. **Rita regelrutan och vinstrutan** i samma stil. Skissen visar dagens regelruta. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
 4. **Bygga in allt i spelet.**
 
 Bestämt om startskärmen:
@@ -18,7 +18,7 @@ Bestämt om startskärmen:
 - Inga kulor i bokstäverna KALAHA.
 - Vid byte mellan 4 och 6 trillar två stenar ner i varje grop eller plockas bort. De andra ligger still.
 - Spelet minns namnen, antalet stenar och spelläget till nästa gång. Skissen minns även "Visa antal stenar".
-- Efter ett parti startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
+- Efter ett enstaka parti startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
 - "Nytt spel" mitt i ett parti avslutar det först när man trycker på Starta. Till dess går det att gå tillbaka.
 
 ## Finlir
@@ -26,8 +26,12 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp. I Lavin och Kaos hörs ett dovt muller som växer för varje nytt dragmärke och tystnar när draget är slut (se Dragmärken). Klicken från stenarna tonas ner medan mullret växer, så att det inte blir oväsen. Balansen provas ut och justeras när ljudet är byggt.
 - **Ställning och ledartabell.** Kräver spelarnamnen, och att man kan välja bland tidigare namn så att samma person inte hamnar i tabellen två gånger. Partier mot datorn räknas inte. Allt sparas bara i webbläsaren på den datorn; en gemensam tabell för flera enheter hör ihop med version 2. Byggs i två steg:
   - **Ställning i vinstrutan.** Till exempel "Anna 3 – 2 Erik".
-  - **Ledartabell.** Namn, vinster och spelade partier, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
-- **Match i tre ronder.** En match mellan två spelare består av högst tre ronder, och den som först vinner två vinner matchen. Påverkar startskärmen och vinstrutan (se På gång). Att bestämma: om man även ska kunna spela ett enda parti, vad som händer vid oavgjord rond, vem som börjar rond tre och om ledartabellen räknar matcher eller ronder.
+  - **Ledartabell.** Namn, vinster och spelade partier, med matcher och enstaka partier var för sig, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
+- **Match i tre ronder.** En match mellan två spelare består av högst tre ronder, och den som först vinner två vinner matchen. Ritas in i skissen nu (se På gång), även om den byggs senare. Bestämt:
+  - På startskärmen väljer man "Ett parti" eller "Bäst av tre".
+  - En oavgjord rond ger ingen poäng och spelas om.
+  - Spelarna turas om att börja i rond ett och två. I en tredje rond börjar den som har samlat flest stenar totalt i matchen. Är det lika avgör slumpen.
+  - Ledartabellen räknar vunna matcher och enstaka partier var för sig.
 - **Dragmärken.** I Lavin och Kaos: märken med roliga, barnvänliga namn när samma drag fortsätter flera gånger, som "killstreaks" i actionspel. Varje ny upptagen hög räknas, men inte extraturer. Namnen följer temat (se Teman med egen bakgrund), men gränserna är desamma i alla teman. Märket växer under dragets gång, täcker inte groparna och gör inte draget längre. Varje nytt märke höjer mullret ett steg (se Ljud), men märkena ska fungera även med ljudet av. Längsta draget visas i vinstrutan som en siffra, så att det går att jämföra mellan teman. Gränserna är gissningar: låt datorn spela några tusen partier först och se hur vanliga långa drag är. Namn vid 2, 3, 4, 6, 8 och 10 eller fler fortsättningar:
   - **Bergstopp och Trä.** Snöboll, Snöyra, Snöstorm, Lavin, Megalavin, Yetin vaknar.
   - **Forna Egypten.** Sandkorn, Sandvirvel, Ökenvind, Sandstorm, Faraos vrede, Mumien vaknar.
