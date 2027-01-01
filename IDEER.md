@@ -5,7 +5,8 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Startskärmen, regelrutan och vinstrutan är inbyggda i spelet. Skisserna ligger kvar tills matchen är byggd: valet "Ronder" och reglerna om Bäst av tre finns bara i `skisser/startskarm.html`, och vinstrutan i en match finns bara i `skisser/rutor.html`.
 
-1. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
+1. **Finalen, "Stöld!" och "Extratur!" i samma stil.** Skissen `skisser/final.html` är ritad och väntar på användarens godkännande.
+2. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
 
 Bestämt om startskärmen:
 - Typsnittet är Nunito (valt 1 januari 2027), i vanlig och fet stil. Fet stil ska vara 700, annars syns det knappt vilket val som är gjort.
