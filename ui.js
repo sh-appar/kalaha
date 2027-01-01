@@ -371,12 +371,13 @@
   const leaves = (k) => LEAD + (k * SPREAD) / (perPit * 6);
 
   // Stenarna hoppar ur bona, landar i de övre groparna och studsar till.
-  function pour() {
+  // När man spelar igen ligger alla i bona och hoppar därifrån (origins).
+  function pour(origins) {
     const pit = cells[0].offsetWidth;
-    for (const to of R.pitsOf(1)) targets(to).forEach((b, nr) => {
+    for (const to of origins ? [...R.pitsOf(0), ...R.pitsOf(1)] : R.pitsOf(1)) targets(to).forEach((b, nr) => {
       const stone = piles[to][nr];
       const i = stones.indexOf(stone);
-      const a = waitingSpot(i);
+      const a = origins ? origins[i] : waitingSpot(i);
       const z = stone.size;
       const mid = [(a[0] + b[0]) / 2, Math.min(a[1], b[1])];
       stone.style.zIndex = 2;
@@ -473,6 +474,8 @@
     showTags(turn);
     $("first").replaceChildren(bold(who(next)), " börjar");
     if (ongoing()) $("first").insertAdjacentHTML("beforeend", "<span>Ronden ni spelar nu avslutas då.</span>");
+    $("result").hidden = !game?.over;
+    page.classList.toggle("over", play && game.over);
     $("back").hidden = !ongoing();
     page.classList.toggle("resume", ongoing());
     if (game) $("word").querySelector("i").textContent = MODE_NAMES[game.mode];
@@ -501,7 +504,7 @@
   let opening = 0; // timer medan stenarna hoppar på plats, annars 0
 
   // Byter läge. Brädet glider från sin gamla plats och storlek.
-  function go(to, { pouring = false, glide = true } = {}) {
+  function go(to, { pouring = false, glide = true, origins } = {}) {
     const from = board.getBoundingClientRect();
     clearTimeout(opening);
     opening = 0;
@@ -530,7 +533,7 @@
     lay(true);
     board.classList.remove("still");
     if (animated) {
-      pour();
+      pour(origins);
       opening = setTimeout(() => { opening = 0; busy = false; refresh(); focusPit(); }, LEAD + SPREAD + FLIGHT);
     }
     scrollTo(0, 0);
@@ -545,15 +548,22 @@
     if (first !== undefined) cells[first].focus({ preventScroll: true });
   }
 
-  function start() {
+  // Utan argument gäller valen på startskärmen. Spela igen skickar med den
+  // avslutade rondens val, och då går stenarna direkt från bona till groparna.
+  function start(again) {
+    const { stones: count, mode } = again ?? { stones: Number(picked("stones")), mode: picked("mode") };
+    const origins = again && stones.map((stone) => {
+      const spot = new DOMMatrix(stone.style.transform);
+      return [spot.e, spot.f];
+    });
     starter = 1 - lastStarter;
-    game = R.createGame({ stones: Number(picked("stones")), starter, mode: picked("mode") });
+    game = R.createGame({ stones: count, starter, mode });
     last = null;
     piles = deal();
     markLastMove();
     drawTitle();
     save();
-    go("play", { pouring: true });
+    go("play", { pouring: true, glide: !again, origins });
     focusPit(true);
     say(`Ny rond, ${MODE_NAMES[game.mode]}. ${who(starter)} börjar.`);
   }
@@ -776,19 +786,23 @@
 
   /* ---------- Rutor ---------- */
 
-  function showResult() {
+  // Med party = false visas resultatet färdigräknat och utan kulregn.
+  function showResult(party = true) {
     const [a, b] = [game.pits[6], game.pits[13]];
     const draw = game.winner === "draw";
     $("end-title").textContent = draw ? "Oavgjort!" : `${who(game.winner)} vinner!`;
     $("end-note").textContent = verdict(a, b);
     $("end-score").setAttribute("aria-label", `${who(0)}: ${stenar(a)}. ${who(1)}: ${stenar(b)}.`);
     document.querySelectorAll(".bowl span").forEach((el, p) => { el.textContent = nameOf(p); });
-    $("end-card").dataset.winner = game.winner;
+    const next = 1 - lastStarter;
+    $("end-next").replaceChildren(bold(who(next)), " börjar");
+    $("end-card").style.setProperty("--win", draw ? "var(--bone)" : `var(--p${game.winner})`);
+    $("end-card").style.setProperty("--turn", `var(--p${next})`);
     say(`Ronden är slut. ${$("end-title").textContent}`);
     document.querySelectorAll("dialog[open]").forEach((d) => d.close("cancel"));
     $("end-dialog").returnValue = "";
     $("end-dialog").showModal();
-    celebrate([a, b], draw);
+    celebrate([a, b], draw, party && !calm.matches);
   }
 
   // Antalet stenar är alltid jämnt, så minsta möjliga skillnad är två.
@@ -805,7 +819,7 @@
   // Räknar upp poängen i samma takt för båda, så att vinnaren går om till sist,
   // och låter glaskulor regna bakom rutan. Avbryts när rutan stängs.
   let frame = 0;
-  function celebrate(scores, draw) {
+  function celebrate(scores, draw, party) {
     cancelAnimationFrame(frame);
     const bowls = [...document.querySelectorAll("#end-score .bowl")];
     const most = Math.max(...scores);
@@ -819,12 +833,19 @@
     const card = $("end-card");
     const [left, top, right] = [card.offsetLeft, card.offsetTop, card.offsetLeft + card.offsetWidth];
 
-    const showScores = (part) => bowls.forEach((bowl, p) => {
-      bowl.querySelector("b").textContent = Math.min(scores[p], Math.round(most * part));
-      bowl.classList.toggle("won", part === 1 && !draw && scores[p] === most);
-    });
-    showScores(calm.matches ? 1 : 0);
-    if (calm.matches) return;
+    const shown = [];
+    const showScores = (part) => {
+      const done = part === 1 && !draw;
+      card.classList.toggle("lit", done);
+      bowls.forEach((bowl, p) => {
+        const count = Math.min(scores[p], Math.round(most * part));
+        if (count !== shown[p]) bowl.querySelector("b").innerHTML = [...String(count)].map(glyph).join("");
+        shown[p] = count;
+        bowl.classList.toggle("won", done && scores[p] === most);
+      });
+    };
+    showScores(party ? 0 : 1);
+    if (!party) return;
 
     const size = Math.max(9, Math.min(16, width / 60)); // kulans radie
     const balls = draw ? [] : Array.from({ length: Math.round(Math.min(90, 30 + width / 20)) }, (_, i) => ({
@@ -887,14 +908,26 @@
 
   $("end-dialog").addEventListener("close", (e) => {
     cancelAnimationFrame(frame);
-    if (e.target.returnValue === "again") leave();
+    const choice = e.target.returnValue;
+    if (choice === "again") start(game);
+    else if (choice === "change") leave();
+    else $("result").focus({ preventScroll: true });
   });
+  $("result").addEventListener("click", () => showResult(false));
 
   const rules = $("rules-dialog");
   $("rules").addEventListener("click", () => {
     rules.showModal();
     $("rules-text").scrollTop = 0;
+    fadeRules();
   });
+  // Nere vid slutet av texten ska sista raden inte tonas ut.
+  function fadeRules() {
+    const text = $("rules-text");
+    text.classList.toggle("end", text.scrollTop + text.clientHeight >= text.scrollHeight - 4);
+  }
+  $("rules-text").addEventListener("scroll", fadeRules);
+  addEventListener("resize", fadeRules);
   // Stängs av ett klick som både börjar och slutar utanför rutan.
   let outside = false;
   rules.addEventListener("pointerdown", (e) => { outside = e.target === rules; });
@@ -902,7 +935,7 @@
 
   /* ---------- Startskärmens fält och val ---------- */
 
-  $("go").addEventListener("click", start);
+  $("go").addEventListener("click", () => start());
   $("back").addEventListener("click", back);
   $("new").addEventListener("click", leave);
 

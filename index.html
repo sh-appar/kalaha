@@ -13,7 +13,7 @@
 <body>
 <h1 class="sr-only">Kalaha</h1>
 <main id="page" class="start">
- <div class="top"><div class="word only-play" id="word"></div><button type="button" id="back" class="only-start" hidden>Tillbaka till ronden</button><button type="button" id="new" class="only-play">Nytt spel</button><button type="button" id="rules">Regler</button></div>
+ <div class="top"><div class="word only-play" id="word"></div><button type="button" id="back" class="only-start" hidden>Tillbaka till ronden</button><button type="button" id="result" class="only-play" hidden>Visa resultatet</button><button type="button" id="new" class="only-play">Nytt spel</button><button type="button" id="rules">Regler</button></div>
  <div class="who" data-p="1"><label class="field only-start"><span class="sr-only">Namn på spelare 2</span><input maxlength="14" placeholder="Spelare 2" autocomplete="off" spellcheck="false" enterkeyhint="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4.2L13.6 3.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L7.2 16zM11.8 5l3.2 3.2"/></svg></label><div class="tag only-play"></div></div>
  <div class="board" id="board">
   <div class="banner" id="banner" aria-hidden="true"></div>
@@ -35,8 +35,8 @@
 <h3>Klassiskt eller Lavin</h3>
 <p>Spelläget avgör vad som händer när din sista sten hamnar i en grop där det redan ligger stenar. Det gäller både dina och motståndarens gropar.</p>
 <ul>
-<li><strong>Klassiskt</strong>, för strategen: turen går över.</li>
-<li><strong>Lavin</strong>, för våghalsen: du tar upp alla stenar i gropen och fortsätter lägga ut. Det kan bli flera varv.</li>
+<li><i class="glass" style="--g:#3b6fd4"></i><strong>Klassiskt</strong>, för strategen: turen går över.</li>
+<li><i class="glass" style="--g:#c5304a"></i><strong>Lavin</strong>, för våghalsen: du tar upp alla stenar i gropen och fortsätter lägga ut. Det kan bli flera varv.</li>
 </ul>
 <h3>Sista stenen i ditt bo</h3>
 <p>Du får en extratur och väljer en ny grop.</p>
@@ -45,20 +45,26 @@
 <h3>När ronden är slut</h3>
 <p>Ronden slutar när någon har sex tomma gropar. Den spelaren får alla stenar som ligger kvar i motståndarens gropar. Spelar ni igen är det den andras tur att börja.</p>
 </div>
-<button type="submit">Stäng</button></form></dialog>
+<div class="bar"><button type="submit" class="plate">Stäng</button></div></form></dialog>
 
   <dialog id="end-dialog" aria-labelledby="end-title">
     <canvas id="rain" aria-hidden="true"></canvas>
     <form method="dialog" id="end-card">
-      <h2 id="end-title"></h2>
-      <p id="end-note"></p>
-      <div class="score" id="end-score" role="img">
-        <div class="bowl" data-player="0"><b></b><span>Spelare 1</span></div>
-        <div class="bowl" data-player="1"><b></b><span>Spelare 2</span></div>
+      <div class="end-head">
+        <h2 id="end-title"></h2>
+        <p id="end-note"></p>
       </div>
-      <div class="actions">
-        <button type="submit" class="quiet" value="look">Se brädet</button>
-        <button type="submit" class="primary" value="again" autofocus>Nytt spel</button>
+      <div class="bowls" id="end-score" role="img">
+        <div class="bowl" data-player="0"><b></b><span></span></div>
+        <div class="bowl" data-player="1"><b></b><span></span></div>
+      </div>
+      <div class="next">
+        <p id="end-next"></p>
+        <button type="submit" class="plate" value="again" aria-describedby="end-next" autofocus>Spela igen</button>
+        <div class="links">
+          <button type="submit" value="change">Ändra val</button>
+          <button type="submit" value="look">Se brädet</button>
+        </div>
       </div>
     </form>
   </dialog>

@@ -3,10 +3,9 @@
 Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## På gång
-**Nytt utseende.** Startskärmen är inbyggd i spelet. Skissen `skisser/startskarm.html` ligger kvar tills matchen är byggd, eftersom valet "Ronder" och reglerna om Bäst av tre bara finns där.
+**Nytt utseende.** Startskärmen, regelrutan och vinstrutan är inbyggda i spelet. Skisserna ligger kvar tills matchen är byggd: valet "Ronder" och reglerna om Bäst av tre finns bara i `skisser/startskarm.html`, och vinstrutan i en match finns bara i `skisser/rutor.html`.
 
-1. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Skissen `skisser/rutor.html` är ritad och väntar på användarens godkännande. Den nya regeltexten är inbyggd, men rutornas utseende är i stort sett det gamla. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
-2. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder).
+1. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
 
 Bestämt om startskärmen:
 - Typsnittet är Nunito (valt 1 januari 2027), i vanlig och fet stil. Fet stil ska vara 700, annars syns det knappt vilket val som är gjort.
@@ -21,8 +20,14 @@ Bestämt om startskärmen:
 - Vid byte mellan 4 och 6 trillar två stenar ner i varje grop eller plockas bort. De andra ligger still.
 - Spelet minns namnen, antalet stenar och spelläget till nästa gång.
 - "Visa antal stenar" är borttaget och ska inte tillbaka. Siffrorna hjälper för mycket, och valet gjorde startskärmen trång.
-- Efter en enstaka rond startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen. Finns inte i skissen, hör ihop med vinstrutan.
+- Efter en enstaka rond startar "Spela igen" direkt med samma val, och den andra spelaren börjar. "Ändra val" går till startskärmen.
 - "Nytt spel" mitt i ett parti avslutar det först när man trycker på Starta. Till dess går det att gå tillbaka.
+
+Bestämt om rutorna:
+- Regelrutan är grön duk med träkant. Vinstrutan är en träskylt med de ritade siffrorna.
+- Skyltens kant lyser i vinnarens färg när poängen har räknats klart (valt 1 januari 2027, i stället för att hela skylten lyser). Vid oavgjort lyser inget. En vunnen match ska lysa starkare och pulsera.
+- "Se brädet" är kvar, och "Visa resultatet" överst tar en tillbaka till vinstrutan.
+- I en match heter knappen "Nästa rond", och varje vunnen rond blir en glaskula i ett hål under ställningen. "Ändra val" visas inte mitt i en match.
 
 ## Finlir
 Idéer som inte är beslutade än, med dem som troligen ger mest först.
@@ -48,7 +53,7 @@ Från en granskning av vad som ser AI-genererat ut. Inget är beslutat än. För
 **Skiss av punkt 1–3.** Två tidigare skisser valdes bort: en med valen i groparna och en med STARTA på glaskulor. Det som gäller nu står under På gång.
 
 **Syns mest**
-1. **Rutorna.** Gräddvitt med brunt är en vanlig AI-palett, och "Nytt spel" ser ut som ett inställningsformulär. Startrutan kan bli en del av brädet, till exempel att man väljer 4 eller 6 genom att se stenarna i en grop.
+1. **Rutorna.** Klart: startskärmen ligger på brädet, och rutorna är av duk och trä.
 2. **Eget typsnitt.** Valt: Nunito, gratis och får följa med spelet. Inbyggt i spelet.
 3. **Mindre glöd.** Fyra saker visar samtidigt vems tur det är: ringar runt groparna, lysande kant, färgad namnskylt och "Din tur". Behåll den pulserande kanten och namnskylten, och tona ner ringarna.
 
@@ -98,6 +103,7 @@ Kulorna, träet och bakgrunden hör ihop med temana (se Teman med egen bakgrund)
 - Prova i Safari på iPhone och i Firefox. Provat och fungerar bra: Chrome på Samsung Galaxy S25 FE (31 december 2026).
 
 ## Klart
+- Regelrutan och vinstrutan i samma stil som startskärmen. Skyltens kant lyser i vinnarens färg, "Spela igen" startar direkt och "Visa resultatet" tar fram vinstrutan igen.
 - Ny startskärm på själva brädet, med egen logga, egna poängsiffror, typsnittet Nunito och ny regeltext. Valet "Visa antal stenar" är borttaget.
 - Ronden finns kvar om sidan laddas om eller stängs.
 - Final: när en sida är tom faller bokstäverna R-U-B-B-E-T ner i de tomma groparna, innan de sista stenarna flyger till boet.
