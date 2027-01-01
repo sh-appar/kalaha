@@ -6,11 +6,12 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 **Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
 
 1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Valet "Bara en" eller "Bäst av tre" är inritat. Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
-2. **Välja typsnitt.** Skissen lånar Gill Sans, som inte får följa med spelet. Välj inte ett mycket brett typsnitt, för då blir det trångt på små mobiler. Fråga innan något laddas ner.
-3. **Rita regelrutan och vinstrutan** i samma stil. Regeltexten i skissen är omskriven, och den ska ersätta dagens när allt byggs in. Rutans utseende är fortfarande dagens. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
-4. **Bygga in allt i spelet.** Ta då också bort "Visa antal stenar i groparna" helt, både valet och siffrorna vid de små groparna. Poängen i bona ska vara kvar, och skärmläsare ska fortfarande få antalen upplästa.
+2. **Bygga in startskärmen i spelet**, med typsnittet Nunito och den nya regeltexten. Ta inte med "Ronder" eller reglerna om Bäst av tre förrän matchen fungerar. Lägg typsnittet som en fil i projektet, tillsammans med dess licenstext. Ta då också bort "Visa antal stenar i groparna" helt, både valet och siffrorna vid de små groparna. Poängen i bona ska vara kvar, och skärmläsare ska fortfarande få antalen upplästa.
+3. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Regeltexten i skissen är omskriven, och den ersätter dagens i steg 2. Rutans utseende är fortfarande dagens. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
+4. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder).
 
 Bestämt om startskärmen:
+- Typsnittet är Nunito (valt 1 januari 2027), i vanlig och fet stil. Fet stil ska vara 700, annars syns det knappt vilket val som är gjort.
 - KALAHA ligger i de övre groparna. I de nedre ligger så många stenar som man har valt.
 - En vanlig startknapp i färgen för den som börjar, med namnet intill.
 - Valen ligger samlade i mitten under brädet, med Starta centrerad under. På liggande mobil ligger de till vänster och Starta till höger.
@@ -49,7 +50,7 @@ Från en granskning av vad som ser AI-genererat ut. Inget är beslutat än. För
 
 **Syns mest**
 1. **Rutorna.** Gräddvitt med brunt är en vanlig AI-palett, och "Nytt spel" ser ut som ett inställningsformulär. Startrutan kan bli en del av brädet, till exempel att man väljer 4 eller 6 genom att se stenarna i en grop.
-2. **Eget typsnitt.** Nu används det som finns på enheten, så spelet ser olika ut på dator och mobil och namnet "Kalaha" saknar karaktär. Välj ett gratis typsnitt som följer med spelet. Fråga innan det laddas ner.
+2. **Eget typsnitt.** Valt: Nunito, gratis och får följa med spelet. Inlagt i skissen, byggs in tillsammans med startskärmen (se På gång).
 3. **Mindre glöd.** Fyra saker visar samtidigt vems tur det är: ringar runt groparna, lysande kant, färgad namnskylt och "Din tur". Behåll den pulserande kanten och namnskylten, och tona ner ringarna.
 
 **Syns en del**

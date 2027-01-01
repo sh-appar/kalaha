@@ -29,7 +29,8 @@ Två personer delar en skärm, utan installation, konto eller server. Lavin-läg
 - Vanlig HTML, CSS och JavaScript utan byggsteg. Vanliga `<script>`-filer, inte moduler, annars slutar dubbelklick att fungera. Spelet får inte kräva internet.
 - `rules.js` är skild från skärmen så att den kan återanvändas för spel på två enheter.
 - Ord i spelet: grop, bo, sten, drag, extratur, stöld, Lavin, rubbet.
-- Inte beslutat: ny startskärm och eget typsnitt. Ljud, dragmärken, teman, datormotståndare, Kaos, app, fler språk och spel på två enheter är idéer i `IDEER.md`.
+- Typsnittet är Nunito. Det är beslutat men inte inbyggt än.
+- Inte beslutat: ny startskärm. Ljud, dragmärken, teman, datormotståndare, Kaos, app, fler språk och spel på två enheter är idéer i `IDEER.md`.
 
 ## Brand Commitments
 - Namnet är Kalaha.
