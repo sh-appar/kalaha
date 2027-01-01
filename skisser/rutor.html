@@ -826,6 +826,7 @@ window.KalahaGlyphs = {
 #menu p{margin:0 0 6px}
 #menu div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px}
 #menu button{min-height:44px;text-decoration:underline rgb(234 223 198/.4) 2px;text-underline-offset:6px}
+#menu [aria-pressed=true]{font-weight:700;text-decoration-color:var(--p0)}
 #note{min-height:1.5em;color:var(--p0)}
 
 /* ---- Gemensamt för rutorna ---- */
@@ -897,6 +898,13 @@ window.KalahaGlyphs = {
 .side .hollow svg{width:calc(var(--h)*.56);height:calc(var(--h)*.56);margin:0 calc(var(--h)*-.1);filter:drop-shadow(0 2px 1px rgb(20 6 0/.9))}
 .side.won .hollow{transform:scale(1.06);box-shadow:inset 0 11px 18px rgb(12 4 0/.85),0 0 0 4px var(--me),0 0 30px 4px color-mix(in srgb,var(--me),transparent 45%)}
 
+/* Skylten lyser i vinnarens färg när poängen har räknats klart. En vunnen match lyser starkare och pulserar. */
+#sign{--wood:inset 0 2px 1px rgb(255 220 170/.45),inset 0 -5px 8px rgb(30 12 0/.5),0 30px 70px rgb(0 0 0/.65);transition:box-shadow .5s,background-color .5s}
+#sign.lit:is([data-light=kant],[data-light=hela]){box-shadow:inset 0 0 0 3px var(--win),inset 0 0 16px -2px var(--win),0 0 34px 2px color-mix(in srgb,var(--win),transparent 35%),var(--wood)}
+#sign.lit.final:is([data-light=kant],[data-light=hela]){box-shadow:inset 0 0 0 4px var(--win),inset 0 0 26px var(--win),0 0 70px 12px color-mix(in srgb,var(--win),transparent 25%),var(--wood);animation:shine 1.3s ease-in-out infinite alternate}
+@keyframes shine{to{box-shadow:inset 0 0 0 4px var(--win),inset 0 0 12px -2px var(--win),0 0 30px 0 color-mix(in srgb,var(--win),transparent 50%),var(--wood)}}
+#sign.lit[data-light=hela]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='520'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .05 0 0 0 0 .01 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='1400' height='520' filter='url(%23g)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--win),#84522f 52%),color-mix(in srgb,var(--win),#4f2c17 72%))}
+
 /* Ställningen i en match: en kula per vunnen rond */
 .match{width:100%;margin-top:20px;padding:11px 16px 13px;border-radius:18px;background:rgb(28 12 3/.62);box-shadow:inset 0 3px 7px rgb(10 3 0/.7),0 1px 1px rgb(255 215 160/.3)}
 .match p{margin:0 0 3px;font-size:1rem}
@@ -961,6 +969,7 @@ window.KalahaGlyphs = {
  <p><strong>Skiss.</strong> Välj vad du vill se:</p>
  <div><button data-show="regler">Regelrutan</button><button data-show="anna">Anna vinner</button><button data-show="erik">Erik vinner</button><button data-show="lika">Oavgjort</button></div>
  <div><button data-show="m10">Match 1 – 0</button><button data-show="m11">Match 1 – 1</button><button data-show="m21">Matchen vunnen</button><button data-show="lang">Långa namn</button></div>
+ <div role="group" aria-label="Skyltens ljus"><span>Skyltens ljus:</span><button data-light="kant">Kanten</button><button data-light="hela">Hela skylten</button><button data-light="inget">Inget</button></div>
  <p id="note" role="status"></p>
 </nav>
 
@@ -1025,6 +1034,7 @@ function board(c){
 function show(key){
  $("note").textContent="";
  if(key==="regler"){$("regler").showModal();$("rules-text").scrollTop=0;fade();return}
+ $("sign").classList.remove("lit");$("sign").classList.toggle("final",Boolean(CASES[key].done));
  const c=now=CASES[key],names=c.names||["Anna","Erik"],draw=c.w<0;board(c);
  $("t").textContent=draw?"Oavgjort!":c.done?`${names[c.w]} vinner matchen!`:`${names[c.w]} vinner${c.m?" ronden":""}!`;
  $("sign").style.setProperty("--win",draw?"var(--bone)":`var(--p${c.w})`);
@@ -1046,7 +1056,7 @@ function celebrate(scores,draw){
  cancelAnimationFrame(frame);
  const sides=[...document.querySelectorAll(".side")],most=Math.max(...scores),shown=[-1,-1];
  const put=part=>sides.forEach((s,p)=>{const v=Math.min(scores[p],Math.round(most*part));if(v!==shown[p]){shown[p]=v;s.querySelector(".hollow").innerHTML=number(v)}
-  s.classList.toggle("won",part===1&&!draw&&scores[p]===most)});
+  s.classList.toggle("won",part===1&&!draw&&scores[p]===most)},$("sign").classList.toggle("lit",part===1&&!draw));
  put(calm.matches?1:0);if(calm.matches)return;
  const canvas=$("rain2"),pen=canvas.getContext("2d"),dpr=devicePixelRatio||1,width=innerWidth,height=innerHeight,card=$("sign");
  canvas.width=width*dpr;canvas.height=height*dpr;pen.scale(dpr,dpr);
@@ -1073,6 +1083,8 @@ const text=$("rules-text"),fade=()=>text.classList.toggle("end",text.scrollTop+t
 text.addEventListener("scroll",fade);addEventListener("resize",fade);
 let outside=false;$("regler").onpointerdown=e=>{outside=e.target===e.currentTarget};$("regler").onclick=e=>{if(outside&&e.target===e.currentTarget)e.target.close()};
 $("rules").onclick=()=>show("regler");$("new").onclick=()=>{$("note").textContent="I spelet kommer startskärmen här."};
+const light=v=>{$("sign").dataset.light=v;document.querySelectorAll("button[data-light]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.light===v))};
+document.querySelectorAll("button[data-light]").forEach(b=>{b.onclick=()=>{light(b.dataset.light);show(now?Object.keys(CASES).find(k=>CASES[k]===now):"anna")}});light("kant");
 document.querySelectorAll("[data-show]").forEach(b=>{b.onclick=()=>show(b.dataset.show)});
 $("word").innerHTML=[..."KALAHA"].map(glyph).join("")+"<i>Klassiskt</i>";
 board(CASES.anna);
