@@ -867,15 +867,9 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 .banner { color: var(--me); padding: .12em .7em .2em; }
 .finale-sign { --me: var(--turn); z-index: 11; max-width: calc(100vw - 24px); padding: .35em 1em .45em; line-height: 1.2; text-wrap: balance; }
 .finale-sign b { color: var(--me); }
-.pa-kant :is(.banner,.finale-sign) { inset: auto; left: 50%; top: 100%; translate: -50% -36%; margin: 0; }
-.pa-kant :is(.banner,.finale-sign)[data-player="1"] { top: 0; translate: -50% -64%; }
-.pa-kant .banner { font-size: clamp(1.7rem,calc(var(--pit)*.4),3rem); }
-.pa-kant .finale-sign { font-size: clamp(1.05rem,calc(var(--pit)*.22),1.7rem); width: max-content; }
+.finale-sign { font-size: max(1.1rem,calc(var(--pit)*.25)); }
 @media (max-aspect-ratio:9/10),(max-width:640px) and (orientation:portrait) {
-  /* På höjden är det spelarens ände av brädet: gul överst, blå nederst */
-  .pa-kant :is(.banner,.finale-sign) { top: 0; translate: -50% -34%; }
-  .pa-kant :is(.banner,.finale-sign)[data-player="1"] { top: 100%; translate: -50% -66%; }
-  .finale-sign { border-radius: 16px; }
+  .finale-sign { width: max-content; border-radius: 16px; font-size: 1.15rem; padding: .35em .9em .45em; }
 }
 #menu { position: fixed; z-index: 20; inset: auto 0 0; padding: 6px 12px 8px; background: rgb(6 20 18/.88); text-align: center; }
 #menu div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 20px; }
@@ -1752,7 +1746,7 @@ window.KalahaGlyphs = {
 
   function startFinale(player, from, store, text) {
     $("finale").textContent = text;
-    if (text.startsWith(who(player))) $("finale").replaceChildren(bold(who(player)), text.slice(who(player).length));
+    $("finale").replaceChildren(...text.split("|").map((part, i) => (i % 2 ? bold(part) : part)));
     $("finale").dataset.player = player;
     page.style.setProperty("--turn", `var(--p${player})`);
     board.dataset.turn = player;
@@ -1866,7 +1860,7 @@ window.KalahaGlyphs = {
       await wait(400);
       const text = `${who(player)} tar ${whose(1 - player)} ${count === 1 ? "sista sten" : `${count} sista stenar`}`;
       say(`${text}.`);
-      startFinale(player, from, store, text);
+      startFinale(player, from, store, window.finalText(who(player), who(1 - player), count));
       await wait(2300);
       await moveToStore(from, store);
       await wait(250);
@@ -2147,7 +2141,7 @@ window.KalahaGlyphs = {
 
 </script>
 <nav id="menu" aria-label="Skissens lägen"><div><strong>Skiss. Spela upp:</strong><button data-play="final0">Finalen, gul</button><button data-play="final1">Finalen, blå</button><button data-play="stold0">Stöld, gul</button><button data-play="stold1">Stöld, blå</button><button data-play="extra0">Extratur, gul</button><button data-play="extra1">Extratur, blå</button><button data-play="lang">Långa namn</button></div>
-<div><span>Skyltarna sitter:</span><button data-at="kant">Vid spelarens kant</button><button data-at="mitt">Mitt på brädet</button></div><button id="again">Meny</button></nav>
+<div><span>Text i finalen:</span><button data-text="tack">Tack för stenarna</button><button data-text="allt">Allt till</button><button data-text="lansar">Länsar brädet</button></div><button id="again">Meny</button></nav>
 <script>
 "use strict";
 addEventListener("DOMContentLoaded", () => {
@@ -2160,12 +2154,18 @@ addEventListener("DOMContentLoaded", () => {
   };
   const menu = document.getElementById("menu");
   document.getElementById("again").onclick = () => menu.classList.remove("away");
-  const place = (at) => {
-    document.getElementById("board").classList.toggle("pa-kant", at === "kant");
-    document.querySelectorAll("[data-at]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.at === at));
+  // Ordet mellan strecken får spelarens färg.
+  const TEXTS = {
+    tack: (me, you, n) => `|Tack för ${n === 1 ? "stenen" : "stenarna"}, ${you}!|`,
+    allt: (me) => `Allt till |${me}|!`,
+    lansar: (me) => `|${me}| länsar brädet!`,
   };
-  place("kant");
-  document.querySelectorAll("[data-at]").forEach((b) => { b.onclick = () => place(b.dataset.at); });
+  const pick = (key) => {
+    window.finalText = TEXTS[key];
+    document.querySelectorAll("[data-text]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.text === key));
+  };
+  pick("tack");
+  document.querySelectorAll("[data-text]").forEach((b) => { b.onclick = () => { pick(b.dataset.text); menu.classList.add("away"); window.playCase(...CASES.final0); }; });
   document.querySelectorAll("[data-play]").forEach((b) => { b.onclick = () => { menu.classList.add("away"); window.playCase(...CASES[b.dataset.play]); }; });
   window.playCase(...CASES.final0.slice(0, 2));
 });
