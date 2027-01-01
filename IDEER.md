@@ -5,7 +5,11 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Spelet är inte ändrat än. Skiss: `skisser/startskarm.html`, som tas bort när utseendet är inbyggt i spelet.
 
-1. **Godkänna startskärmen.** Skissen är omgjord och de kända bristerna är rättade. Valet "Bara en" eller "Bäst av tre" är inritat. Väntar på användarens omdöme: är den bra, och saknas STARTA på kulorna? Bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
+1. **Rätta startskärmen i skissen tills granskningen ger 4 av 4 på alla kriterier.** NÄSTA STEG. Första granskningen (1 januari 2027) gav 26 av 36. Alla 29 fynd och poängen per kriterium står i `skisser/granskning-startskarm.md`. Börja med F1: Enter kan avsluta en pågående rond.
+   - Rätta alla fynd först. Kör sedan `/impeccable critique` igen med två nya, fristående granskare. Sätt aldrig betyget själv.
+   - Stanna och fråga användaren om det enda som hindrar en fyra är en smaksak, krockar med något som är bestämt här nedanför, eller om poängen inte har höjts sedan förra granskningen.
+   - F7 (ronden försvinner vid omladdning) kräver ändringar i själva spelet. Bestäm med användaren om det görs nu eller i steg 2.
+   - Därefter godkänner användaren startskärmen. Den är bara testad i Edge på datorn, inte på riktig mobil eller i Safari och Firefox.
 2. **Bygga in startskärmen i spelet**, med typsnittet Nunito och den nya regeltexten. Ta inte med "Ronder" eller reglerna om Bäst av tre förrän matchen fungerar. Lägg typsnittet som en fil i projektet, tillsammans med dess licenstext. Ta då också bort "Visa antal stenar i groparna" helt, både valet och siffrorna vid de små groparna. Poängen i bona ska vara kvar, och skärmläsare ska fortfarande få antalen upplästa.
 3. **Rita och bygga in regelrutan och vinstrutan** i samma stil. Regeltexten i skissen är omskriven, och den ersätter dagens i steg 2. Rutans utseende är fortfarande dagens. Vinstrutan ska även visa ställningen i en match, till exempel "Anna 1 – 0 Erik", med knappen "Nästa rond" (se Match i tre ronder). Därefter kan två fristående granskare titta på allt, om användaren vill.
 4. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder).
