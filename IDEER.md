@@ -3,10 +3,9 @@
 Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## På gång
-**Nytt utseende.** Startskärmen, regelrutan och vinstrutan är inbyggda i spelet. Skisserna ligger kvar tills matchen är byggd: valet "Ronder" och reglerna om Bäst av tre finns bara i `skisser/startskarm.html`, och vinstrutan i en match finns bara i `skisser/rutor.html`.
+**Nytt utseende.** Startskärmen, regelrutan, vinstrutan, finalen och skyltarna är inbyggda i spelet. Skisserna ligger kvar tills matchen är byggd: valet "Ronder" och reglerna om Bäst av tre finns bara i `skisser/startskarm.html`, och vinstrutan i en match finns bara i `skisser/rutor.html`.
 
-1. **Finalen, "Stöld!" och "Extratur!" i samma stil.** Skissen `skisser/final.html` är ritad. Skyltarna ska sitta mitt på brädet (valt 1 januari 2027), och finalens text ska vara roligare än "Anna tar Eriks 8 sista stenar". Texten är inte vald än.
-2. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
+1. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
 
 Bestämt om startskärmen:
 - Typsnittet är Nunito (valt 1 januari 2027), i vanlig och fet stil. Fet stil ska vara 700, annars syns det knappt vilket val som är gjort.
@@ -29,6 +28,13 @@ Bestämt om rutorna:
 - Skyltens kant lyser i vinnarens färg när poängen har räknats klart (valt 1 januari 2027, i stället för att hela skylten lyser). Vid oavgjort lyser inget. En vunnen match ska lysa starkare och pulsera.
 - "Se brädet" är kvar, och "Visa resultatet" överst tar en tillbaka till vinstrutan.
 - I en match heter knappen "Nästa rond", och varje vunnen rond blir en glaskula i ett hål under ställningen. "Ändra val" visas inte mitt i en match.
+
+Bestämt om finalen och skyltarna:
+- "Stöld!", "Extratur!" och finalens text är träskyltar med lysande kant, mitt på brädet (valt 1 januari 2027, i stället för vid spelarens kant).
+- R-U-B-B-E-T är ritat i samma mejslade stil som KALAHA.
+- Finalens text slumpas ur 20 texter av olika slag: retsamma, skämtsamma, äventyrliga, sportreferat, trolleri, nyheter och överdrivet artiga. Alla visas innan någon upprepas. De står i `FINALE_TEXTS` i `ui.js`.
+- Ingen av texterna får låta som att ronden är vunnen, och ingen får låta som en instruktionsbok.
+- "Stöld!" och "Extratur!" är alltid desamma.
 
 ## Finlir
 Idéer som inte är beslutade än, med dem som troligen ger mest först.
@@ -104,6 +110,7 @@ Kulorna, träet och bakgrunden hör ihop med temana (se Teman med egen bakgrund)
 - Prova i Safari på iPhone och i Firefox. Provat och fungerar bra: Chrome på Samsung Galaxy S25 FE (31 december 2026).
 
 ## Klart
+- Finalen, "Stöld!" och "Extratur!" i samma stil som resten, med 20 slumpade texter när någon tar rubbet.
 - Regelrutan och vinstrutan i samma stil som startskärmen. Skyltens kant lyser i vinnarens färg, "Spela igen" startar direkt och "Visa resultatet" tar fram vinstrutan igen.
 - Ny startskärm på själva brädet, med egen logga, egna poängsiffror, typsnittet Nunito och ny regeltext. Valet "Visa antal stenar" är borttaget.
 - Ronden finns kvar om sidan laddas om eller stängs.

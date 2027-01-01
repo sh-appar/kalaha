@@ -434,23 +434,26 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 }
 .just-stolen .well { box-shadow: inset 0 0 calc(var(--pit) * .3) #ff6b4a, 0 0 0 4px #ff8a66; }
 
-/* Extratur! och Stöld! */
-.banner {
+/* Skyltarna mitt på brädet: Extratur!, Stöld! och finalens text. Trä med lysande kant, som vinstrutan. */
+.banner, .finale-sign {
   position: absolute;
-  z-index: 10;
-  inset: 0;
-  margin: auto;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
   width: max-content;
-  height: max-content;
-  padding: .15em .7em .22em;
-  border-radius: 1em;
-  background: var(--me, var(--bone));
-  color: #1c1a14;
-  font-size: clamp(2rem, calc(var(--pit) * .62), 4.2rem);
+  border-radius: calc(var(--pit)*.2);
+  background: var(--grain) center/900px,linear-gradient(175deg,#84522f,#6b3f22 45%,#4f2c17);
+  color: var(--me);
   font-weight: 700;
-  box-shadow: 0 12px 34px rgb(0 0 0 / .6);
+  text-shadow: 0 1px 2px rgb(25 8 0/.95),0 0 8px rgb(25 8 0/.5);
+  box-shadow: inset 0 0 0 3px var(--me),inset 0 0 12px -2px var(--me),0 0 24px 1px color-mix(in srgb,var(--me),transparent 40%),0 12px 26px rgb(0 0 0/.6);
   opacity: 0;
   pointer-events: none;
+}
+.banner {
+  z-index: 10;
+  padding: .12em .7em .2em;
+  font-size: clamp(2rem, calc(var(--pit) * .62), 4.2rem);
 }
 .banner.show { animation: pop 1.2s both; }
 @keyframes pop {
@@ -477,15 +480,13 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
     radial-gradient(circle at 32% 24%, rgb(255 255 255 / .95) 0 6%, rgb(255 255 255 / .35) 15%, transparent 30%),
     radial-gradient(circle at 62% 74%, color-mix(in srgb, var(--turn), white 40%), var(--turn) 48%, color-mix(in srgb, var(--turn), black 42%));
   box-shadow: 0 calc(var(--pit) * .06) calc(var(--pit) * .12) rgb(10 3 0 / .7);
-  color: #1c1a14;
-  font-size: calc(var(--pit) * .56);
-  font-weight: 700;
-  line-height: 1;
+  color: #2b1608;
   transform: rotate(var(--tilt));
   animation:
     plunge .75s calc(var(--i) * 130ms) both,
     cheer .45s calc(1.7s + var(--i) * 80ms) ease-out 2 alternate;
 }
+.letter svg { width: 88%; height: 88%; }
 @keyframes plunge {
   0% { opacity: 0; transform: translateY(calc(var(--pit) * -3.4)) rotate(-200deg); animation-timing-function: ease-in; }
   45% { opacity: 1; transform: none; animation-timing-function: ease-out; }
@@ -496,23 +497,14 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 }
 @keyframes cheer { to { translate: 0 calc(var(--pit) * -.16); } }
 .finale-sign {
-  position: absolute;
+  --me: var(--turn);
   z-index: 2;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: max-content;
-  padding: calc(var(--pit) * .045) calc(var(--pit) * .22) calc(var(--pit) * .06);
-  border-radius: 99px;
-  background: var(--turn);
-  color: #1c1a14;
-  font-size: max(13px, calc(var(--pit) * .2));
-  font-weight: 600;
-  line-height: 1.15;
+  max-width: calc(100vw - 24px);
+  padding: .35em 1em .45em;
+  font-size: max(1.1rem,calc(var(--pit)*.25));
+  line-height: 1.2;
   text-align: center;
-  box-shadow: 0 0 0 3px #1c1a14, 0 8px 20px rgb(0 0 0 / .5);
-  opacity: 0;
-  pointer-events: none;
+  text-wrap: balance;
 }
 .finale .finale-sign { opacity: 1; animation: appear .35s 1s both; }
 @keyframes appear { from { opacity: 0; transform: scale(.7); } }
@@ -789,7 +781,7 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 
 /* Windows högkontrast tar bort färger och skuggor, så formerna behöver riktiga kanter */
 @media(forced-colors:active) {
-  .field, .hole, #go, .plate, .well, .bowl b, #end-card, #rules-dialog, .tag.on { border: 2px solid ButtonText; }
+  .field, .hole, #go, .plate, .well, .banner, .finale-sign, .bowl b, #end-card, #rules-dialog, .tag.on { border: 2px solid ButtonText; }
   .field:focus-within { outline: 3px solid Highlight; }
   .opt input:checked~.hole { background: Highlight; forced-color-adjust: none; }
   .stone, .hole .glass { forced-color-adjust: none; }
@@ -801,7 +793,7 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 
 /* Finalens skylt på höjden: den täcker boet som inte får några stenar */
 @media (max-aspect-ratio: 9/10), (max-width: 640px) and (orientation: portrait) {
-  .finale-sign { top: calc(100% - var(--pit) * .72); width: 94%; padding: 6px 8px; border-radius: 16px; font-size: 15px; overflow-wrap: anywhere; }
+  .finale-sign { top: calc(100% - var(--pit) * .72); padding: .35em .9em .45em; border-radius: 16px; font-size: 1.15rem; }
   .finale-sign[data-player="1"] { top: calc(var(--pit) * .72); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -654,6 +654,55 @@
   // En bokstav i varje tom grop, alltså högst sex tecken. Kortare ord centreras.
   const FINALE_WORD = "RUBBET";
 
+  // Skyltens text. me är den som tar stenarna, you den som blir av med dem.
+  // Ingen text får låta som att ronden är vunnen, för det är den kanske inte.
+  const FINALE_TEXTS = [
+    // Retsamma
+    (me, you, count) => `Tack för ${count === 1 ? "stenen" : "stenarna"}, ${you}!`,
+    (me, you, count) => `Där rök ${count === 1 ? "stenen" : "stenarna"}, ${you}!`,
+    (me, you) => `Vinka hejdå, ${you}!`,
+    (me, you) => `Blinkade du, ${you}?`,
+    (me, you) => `Det där sved, ${you}!`,
+    // Skämtsamma
+    (me) => `${me} dammsuger brädet!`,
+    (me, you) => `Storstädning hos ${you}!`,
+    (me, you) => `Tomt i skafferiet, ${you}!`,
+    (me) => `${me} tar sista kakan!`,
+    // Äventyrliga
+    (me) => `Kapten ${me} tar skatten!`,
+    (me) => `${me} länsar brädet!`,
+    (me) => `${me} plundrar skeppet!`,
+    // Sportreferat
+    (me) => `Och där slår ${me} till!`,
+    (me) => `${me} från ingenstans!`,
+    // Trolleri
+    (me, you) => `Hokus pokus, ${you}!`,
+    (me) => `Simsalabim, sa ${me}!`,
+    // Nyheter
+    (me, you) => `Senaste nytt: ${you} rånad!`,
+    (me) => `Utfärdad varning: ${me} är lös!`,
+    // Överdrivet artiga
+    (me, you) => `Så snällt av dig, ${you}!`,
+    (me) => `${me} tackar och bugar!`,
+  ];
+
+  // Texterna dras som ur en blandad kortlek, så att alla visas innan någon
+  // kommer tillbaka. Nästa lek får inte börja med den som nyss visades.
+  let deck = [];
+  let drawn = null;
+  function drawText() {
+    if (!deck.length) {
+      deck = [...FINALE_TEXTS];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      if (deck.at(-1) === drawn) deck.unshift(deck.pop());
+    }
+    drawn = deck.pop();
+    return drawn;
+  }
+
   function startFinale(player, from, store, text) {
     $("finale").textContent = text;
     $("finale").dataset.player = player;
@@ -678,7 +727,7 @@
       const cell = cells[pits[first + i]];
       const ball = document.createElement("span");
       ball.className = "letter";
-      ball.textContent = letter;
+      ball.innerHTML = glyph(letter);
       ball.style.setProperty("--i", i);
       ball.style.setProperty("--tilt", `${[-9, 6, -5, 8, -7, 5][i]}deg`);
       cell.querySelector(".well").append(ball);
@@ -767,9 +816,9 @@
     },
     async sweep({ player, from, store, count }) {
       await wait(400);
-      const text = `${who(player)} tar ${whose(1 - player)} ${count === 1 ? "sista sten" : `${count} sista stenar`}`;
-      say(`${text}.`);
-      startFinale(player, from, store, text);
+      // Skärmläsare får veta vad som händer, skylten får vara rolig.
+      say(`${who(player)} tar ${whose(1 - player)} ${count === 1 ? "sista sten" : `${count} sista stenar`}.`);
+      startFinale(player, from, store, drawText()(who(player), who(1 - player), count));
       await wait(2300);
       await moveToStore(from, store);
       await wait(250);
