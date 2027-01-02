@@ -3,7 +3,7 @@
 Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## På gång
-**Nytt utseende.** Allt är inbyggt i spelet, även matchen i bäst av tre. Skisserna i `skisser/` behövs inte längre och kan tas bort om användaren säger ja.
+**Nytt utseende.** Allt är inbyggt i spelet, även matchen i bäst av tre. De tre skisserna (`.html` i `skisser/`) behövs inte längre och kan tas bort om användaren säger ja. Granskningarna (`.md`) ska vara kvar.
 
 1. **Granska matchen**, om användaren vill: två fristående granskare tittar på startskärmen, vinstrutan i en match och slantsinglingen.
 
