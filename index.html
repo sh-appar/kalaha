@@ -29,17 +29,11 @@
  <p class="sr-only" id="live" aria-live="polite"></p>
 </main>
 <dialog id="rules-dialog" aria-labelledby="rules-title"><form method="dialog"><div class="text" id="rules-text" tabindex="0" autofocus><h2 id="rules-title">Regler</h2>
-<p>Den som har flest stenar i sitt bo när ronden är slut vinner. Boet är den stora skålen med kant i din färg.</p>
+<p>Flest stenar i sitt bo vinner. Ditt bo är den stora skålen med kant i din färg.</p>
 <h3>Ditt drag</h3>
-<p>Välj en av dina sex gropar. Stenarna läggs ut en och en, motsols. Ditt eget bo får en sten när du passerar. Motståndarens bo hoppar du över.</p>
-<h3>Klassiskt eller Lavin</h3>
-<p>Spelläget avgör vad som händer när din sista sten hamnar i en grop där det redan ligger stenar. Det gäller både dina och motståndarens gropar.</p>
-<ul>
-<li><i class="glass" style="--g:#3b6fd4"></i><strong>Klassiskt</strong>, för strategen: turen går över.</li>
-<li><i class="glass" style="--g:#c5304a"></i><strong>Lavin</strong>, för våghalsen: du tar upp alla stenar i gropen och fortsätter lägga ut. Det kan bli flera varv.</li>
-</ul>
+<p>Välj en av dina sex gropar. Stenarna läggs ut en och en, motsols. Ditt eget bo får en sten när du passerar, men inte motståndarens.</p>
 <h3>Sista stenen i ditt bo</h3>
-<p>Du får en extratur och väljer en ny grop.</p>
+<p>Du får en extratur.</p>
 <h3>Sista stenen i en tom grop</h3>
 <svg class="theft" viewBox="0 0 190 100" aria-hidden="true">
 <defs><radialGradient id="pit" cy=".62"><stop offset="0" stop-color="#5d351d"/><stop offset="1" stop-color="#2e180c"/></radialGradient><radialGradient id="shine" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-opacity=".45"/></radialGradient></defs>
@@ -50,9 +44,14 @@
 <g fill="url(#shine)"><circle cx="28" cy="22" r="6"/><circle cx="42" cy="23" r="6"/><circle cx="35" cy="35" r="6"/><circle cx="35" cy="73" r="6"/></g>
 <g fill="none" stroke="#eadfc6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M63 27C88 27 98 37 126 43M117 35l9 8-11 5"/><path d="M63 73C88 73 98 63 126 57M115 52l11 5-9 8"/></g>
 </svg>
-<p>Turen går över. Är gropen din och det ligger stenar mittemot stjäl du dem först. De hamnar i ditt bo tillsammans med din sista sten.</p>
+<p>Är gropen din och det ligger stenar mittemot stjäl du dem, och din sista sten följer med till boet. Sedan är turen slut.</p>
+<h3>Sista stenen i en grop med stenar</h3>
+<ul>
+<li><i class="glass" style="--g:#3b6fd4"></i><strong>Klassiskt:</strong> turen är slut.</li>
+<li><i class="glass" style="--g:#c5304a"></i><strong>Lavin:</strong> ta upp alla stenar i gropen och fortsätt lägga ut.</li>
+</ul>
 <h3>När ronden är slut</h3>
-<p>Ronden slutar när någon har sex tomma gropar. Den spelaren får alla stenar som ligger kvar i motståndarens gropar. Spelar ni igen är det den andras tur att börja.</p>
+<p>När någon har sex tomma gropar får den spelaren alla stenar som motståndaren har kvar i sina. Nästa rond börjar den andra.</p>
 </div>
 <div class="bar"><button type="submit" class="plate">Stäng</button></div></form></dialog>
 

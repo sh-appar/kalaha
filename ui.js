@@ -871,7 +871,8 @@
     const [a, b] = [game.pits[6], game.pits[13]];
     const draw = game.winner === "draw";
     $("end-title").textContent = draw ? "Oavgjort!" : `${who(game.winner)} vinner!`;
-    $("end-note").textContent = verdict(a, b);
+    if (party) note = verdict(a, b); // "Visa resultatet" visar samma text igen
+    $("end-note").textContent = note;
     $("end-score").setAttribute("aria-label", `${who(0)}: ${stenar(a)}. ${who(1)}: ${stenar(b)}.`);
     document.querySelectorAll(".bowl span").forEach((el, p) => { el.textContent = nameOf(p); });
     const next = 1 - lastStarter;
@@ -886,15 +887,27 @@
     celebrate([a, b], draw, party && !calm.matches);
   }
 
+  // Raden under rubriken. me är vinnaren, you förloraren. Vid oavgjort används inga namn.
+  const VERDICTS = {
+    draw: [() => "Ingen ger sig!", () => "Det här måste avgöras.", () => "Delad ära!"],
+    closest: [(me, you) => `Snöpligt nära, ${you}!`, () => "Två stenar. Två!", (me) => `Puh, ${me}! Det var nära.`],
+    even: [() => "Det satt hårt åt!", (me, you) => `${you} flåsade ${me} i nacken.`, (me) => `Ingen promenadseger, ${me}.`],
+    clear: [(me, you) => `Revansch, ${you}?`, (me) => `${me} hade ett ess i rockärmen.`, (me, you) => `Bättre lycka nästa gång, ${you}!`],
+    crushing: [(me) => `${me} lämnade inte många smulor.`, (me, you) => `Ring efter förstärkning, ${you}!`, (me, you) => `Vad hände där, ${you}?`],
+  };
+  let note = "";
+  const shownVerdict = {}; // senaste texten per nivå, så att ingen kommer två gånger i rad
+
   // Antalet stenar är alltid jämnt, så minsta möjliga skillnad är två.
   function verdict(a, b) {
     const diff = Math.abs(a - b);
     const share = diff / (a + b);
-    if (diff === 0) return "Ni samlade lika många stenar.";
-    if (diff === 2) return "Med minsta möjliga marginal!";
-    if (share <= 0.17) return "En jämn rond.";
-    if (share <= 0.5) return "En klar seger.";
-    return "Total utklassning!";
+    const level = diff === 0 ? "draw" : diff === 2 ? "closest" : share <= 0.17 ? "even" : share <= 0.5 ? "clear" : "crushing";
+    const choices = VERDICTS[level].filter((text) => text !== shownVerdict[level]);
+    const text = choices[Math.floor(Math.random() * choices.length)];
+    shownVerdict[level] = text;
+    const winner = a > b ? 0 : 1;
+    return text(nickname(winner), nickname(1 - winner));
   }
 
   // Räknar upp poängen i samma takt för båda, så att vinnaren går om till sist.

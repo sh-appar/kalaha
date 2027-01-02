@@ -5,8 +5,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Startskärmen, regelrutan, vinstrutan, finalen och skyltarna är inbyggda i spelet. Skisserna ligger kvar tills matchen är byggd: valet "Ronder" och reglerna om Bäst av tre finns bara i `skisser/startskarm.html`, och vinstrutan i en match finns bara i `skisser/rutor.html`.
 
-1. **Nya vinsttexter och kortare regler.** Det sista av de elva viktigaste fynden i granskningen 2 januari 2027. Texterna väntar på godkännande. Resten av listan är finputs och står i `skisser/granskning-rutorna.md`. Inte provat på riktig telefon eller i Safari.
-2. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
+1. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
 
 Bestämt om startskärmen:
 - Typsnittet är Nunito (valt 1 januari 2027), i vanlig och fet stil. Fet stil ska vara 700, annars syns det knappt vilket val som är gjort.
@@ -27,6 +26,8 @@ Bestämt om startskärmen:
 Bestämt om rutorna:
 - Regelrutan är grön duk med träkant. Vinstrutan är en träskylt med de ritade siffrorna.
 - Skyltens kant lyser i vinnarens färg när poängen har räknats klart (valt 1 januari 2027, i stället för att hela skylten lyser). Vid oavgjort lyser inget. En vunnen match ska lysa starkare och pulsera.
+- Vinnaren visas först när poängen har räknats klart. Innan dess står det "Räknar stenarna …".
+- Granskade 2 januari 2027. De elva viktigaste fynden är rättade, finputsen som är kvar står i `skisser/granskning-rutorna.md`. Inte provat på riktig telefon eller i Safari.
 - "Se brädet" är kvar, och "Visa resultatet" överst tar en tillbaka till vinstrutan.
 - I en match heter knappen "Nästa rond", och varje vunnen rond blir en glaskula i ett hål under ställningen. "Ändra val" visas inte mitt i en match.
 
@@ -74,7 +75,7 @@ Från en granskning av vad som ser AI-genererat ut. Inget är beslutat än. För
 **Mindre**
 8. **Bakgrunden.** En tom grön toning. Den kunde vara ett bord eller en duk.
 9. **Reglerna.** Bara text. Små bilder av brädet skulle förklara stölden bättre.
-10. **Vinsttexterna.** Lite platta, till exempel "En klar seger."
+10. **Vinsttexterna.** Nya 2 januari 2027, tre per nivå (`VERDICTS` i `ui.js`). Användaren tycker att de fortfarande är lite platta och vill jobba vidare med dem senare.
 
 Kulorna, träet och bakgrunden hör ihop med temana (se Teman med egen bakgrund) och kan vänta till dess.
 

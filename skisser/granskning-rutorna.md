@@ -1,7 +1,7 @@
 # Granskning av rutorna och skyltarna (commit 4f3d0b2), 2 januari 2027
 Gäller regelrutan, vinstrutan, finalen, "Stöld!" och "Extratur!". Två fristående granskare med Impeccable: en designgranskning och en automatisk kontroll med mätningar. 24 av 36 (punkt 9 ej tillämplig). 2 P1, 9 P2, 18 P3. Radnummer och poäng gäller 4f3d0b2, före rättningarna.
 
-Rättat och testat i webbläsare 2 januari 2027: R1–R7, R9, R11–R14 och R25. R8 och R10 väntar på att texterna godkänns. Övriga är kvar. Känd rest av R5: på 320 px breda skärmar täcker finalens skylt fortfarande poängen när texten blir två rader.
+Rättat och testat i webbläsare 2 januari 2027: R1–R14 och R25. Övriga är kvar. Känd rest av R5: på 320 px breda skärmar täcker finalens skylt fortfarande poängen när texten blir två rader.
 
 P1
 - R1 Ett tryck i samma ögonblick som vinstrutan öppnas startar en ny rond, och resultatet går inte att få tillbaka (ui.js:853, 958). Spärra "Spela igen" och "Ändra val" tills poängen räknats klart; ett tidigt tryck räknar klart direkt.
