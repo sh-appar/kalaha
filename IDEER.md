@@ -5,7 +5,7 @@ Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 ## På gång
 **Nytt utseende.** Startskärmen, regelrutan, vinstrutan, finalen och skyltarna är inbyggda i spelet. Skisserna ligger kvar tills matchen är byggd: valet "Ronder" och reglerna om Bäst av tre finns bara i `skisser/startskarm.html`, och vinstrutan i en match finns bara i `skisser/rutor.html`.
 
-1. **Granska rutorna och skyltarna med Impeccable.** Gäller regelrutan, vinstrutan, finalen, "Stöld!" och "Extratur!". Titta särskilt på vinsttexterna ("En klar seger." känns platt efter finalens texter), om finalens text hinner läsas när få stenar är kvar, och hur lång regelrutan är på mobilen. Inte provat på riktig telefon eller i Safari.
+1. **Rätta rutorna och skyltarna efter granskningen.** Granskade med Impeccable 2 januari 2027: 24 av 36, två viktiga fel och 27 mindre. Allt står i `skisser/granskning-rutorna.md`. Inte provat på riktig telefon eller i Safari.
 2. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
 
 Bestämt om startskärmen:
