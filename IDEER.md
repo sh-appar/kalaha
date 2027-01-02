@@ -3,9 +3,9 @@
 Nya idéer skrivs in här. När något är klart flyttas det till "Klart".
 
 ## På gång
-**Nytt utseende.** Startskärmen, regelrutan, vinstrutan, finalen och skyltarna är inbyggda i spelet. Skisserna ligger kvar tills matchen är byggd: valet "Ronder" och reglerna om Bäst av tre finns bara i `skisser/startskarm.html`, och vinstrutan i en match finns bara i `skisser/rutor.html`.
+**Nytt utseende.** Allt är inbyggt i spelet, även matchen i bäst av tre. Skisserna i `skisser/` behövs inte längre och kan tas bort om användaren säger ja.
 
-1. **Bygga matchen** och lägga till "Ronder" på startskärmen (se Match i tre ronder). Vinstrutan är ritad i `skisser/rutor.html`. Därefter kan två fristående granskare titta på allt, om användaren vill.
+1. **Granska matchen**, om användaren vill: två fristående granskare tittar på startskärmen, vinstrutan i en match och slantsinglingen.
 
 Bestämt om startskärmen:
 - Typsnittet är Nunito (valt 1 januari 2027), i vanlig och fet stil. Fet stil ska vara 700, annars syns det knappt vilket val som är gjort.
@@ -31,6 +31,16 @@ Bestämt om rutorna:
 - "Se brädet" är kvar, och "Visa resultatet" överst tar en tillbaka till vinstrutan.
 - I en match heter knappen "Nästa rond", och varje vunnen rond blir en glaskula i ett hål under ställningen. "Ändra val" visas inte mitt i en match.
 
+Bestämt om matchen (godkänt 2 januari 2027):
+- Den som först vinner två ronder vinner matchen. En oavgjord rond ger ingen poäng och spelas om med samma spelare som börjar. Knappen heter då "Spela om ronden".
+- Den andra börjar rond två. Rond tre börjar den som har samlat flest stenar i matchen, och det står under ställningen.
+- Är det lika många stenar avgör en slantsingling på brädet, med en gul och en blå sida. Det händer ungefär i en match av tjugo. Resultatet sparas före kastet, så att det inte går att ladda om sidan och kasta igen. Ett tryck hoppar över kastet.
+- Nästa match börjar den som inte började den förra.
+- Alla ronder i en match spelas med samma val. Ställningen följer färgen, inte namnet.
+- "Nytt spel" mitt i en match avslutar den först när man trycker på Starta. Till dess finns "Tillbaka till matchen".
+- Laddas sidan om mellan två ronder kommer vinstrutan tillbaka med rätt ställning.
+- Under spelet visas vilken rond det är, men inte ställningen.
+
 Bestämt om finalen och skyltarna:
 - "Stöld!", "Extratur!" och finalens text är träskyltar med lysande kant, mitt på brädet (valt 1 januari 2027, i stället för vid spelarens kant).
 - R-U-B-B-E-T är ritat i samma mejslade stil som KALAHA.
@@ -43,12 +53,7 @@ Idéer som inte är beslutade än, med dem som troligen ger mest först.
 - **Ljud.** Ett mjukt klick av glas mot trä när varje sten landar, en djupare ton i boet och något litet extra vid stöld. Tydlig av-knapp. I Lavin och Kaos hörs ett dovt muller som växer för varje nytt dragmärke och tystnar när draget är slut (se Dragmärken). Klicken från stenarna tonas ner medan mullret växer, så att det inte blir oväsen. Balansen provas ut och justeras när ljudet är byggt.
 - **Ställning och ledartabell.** Kräver spelarnamnen, och att man kan välja bland tidigare namn så att samma person inte hamnar i tabellen två gånger. Partier mot datorn räknas inte. Allt sparas bara i webbläsaren på den datorn; en gemensam tabell för flera enheter hör ihop med version 2. Byggs i två steg:
   - **Ställning i vinstrutan.** Till exempel "Anna 3 – 2 Erik".
-  - **Ledartabell.** Namn, vinster och spelade partier, med matcher och enstaka partier var för sig, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
-- **Match i tre ronder.** En match mellan två spelare består av högst tre ronder, och den som först vinner två vinner matchen. Valet är inritat i skissen, och reglerna står i skissens regelruta. Själva matchen byggs senare. Ta inte med valet eller reglerna i spelet innan matchen fungerar. Bestämt:
-  - På startskärmen väljer man "Bara en" eller "Bäst av tre", under rubriken "Ronder".
-  - En oavgjord rond ger ingen poäng och spelas om.
-  - Spelarna turas om att börja i rond ett och två. I en tredje rond börjar den som har samlat flest stenar totalt i matchen. Är det lika avgör slumpen.
-  - Ledartabellen räknar vunna matcher och enstaka partier var för sig.
+  - **Ledartabell.** Namn, vinster och spelade partier, med vunna matcher och enstaka partier räknade var för sig, via en egen knapp och i vinstrutan. Under tabellen visas rekord för varje spelläge: längsta draget (i Lavin och Kaos), största segern och flest vinster i rad.
 - **Dragmärken.** I Lavin och Kaos: märken med roliga, barnvänliga namn när samma drag fortsätter flera gånger, som "killstreaks" i actionspel. Varje ny upptagen hög räknas, men inte extraturer. Namnen följer temat (se Teman med egen bakgrund), men gränserna är desamma i alla teman. Märket växer under dragets gång, täcker inte groparna och gör inte draget längre. Varje nytt märke höjer mullret ett steg (se Ljud), men märkena ska fungera även med ljudet av. Längsta draget visas i vinstrutan som en siffra, så att det går att jämföra mellan teman. Gränserna är gissningar: låt datorn spela några tusen partier först och se hur vanliga långa drag är. Namn vid 2, 3, 4, 6, 8 och 10 eller fler fortsättningar:
   - **Bergstopp och Trä.** Snöboll, Snöyra, Snöstorm, Lavin, Megalavin, Yetin vaknar.
   - **Forna Egypten.** Sandkorn, Sandvirvel, Ökenvind, Sandstorm, Faraos vrede, Mumien vaknar.
@@ -112,6 +117,7 @@ Kulorna, träet och bakgrunden hör ihop med temana (se Teman med egen bakgrund)
 - Prova i Safari på iPhone och i Firefox. Provat och fungerar bra: Chrome på Samsung Galaxy S25 FE (31 december 2026).
 
 ## Klart
+- Match i bäst av tre ronder, med ställning i vinstrutan och slantsingling när det är lika inför rond tre.
 - Finalen, "Stöld!" och "Extratur!" i samma stil som resten, med 20 slumpade texter när någon tar rubbet.
 - Regelrutan och vinstrutan i samma stil som startskärmen. Skyltens kant lyser i vinnarens färg, "Spela igen" startar direkt och "Visa resultatet" tar fram vinstrutan igen.
 - Ny startskärm på själva brädet, med egen logga, egna poängsiffror, typsnittet Nunito och ny regeltext. Valet "Visa antal stenar" är borttaget.

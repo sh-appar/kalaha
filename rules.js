@@ -110,5 +110,64 @@
     return { state: { ...state, pits, current: extra ? player : 1 - player }, events };
   }
 
-  return { STORES, STONE_OPTIONS, MODES, createGame, legalMoves, play, pitsOf, isStore, ownerOf, oppositeOf };
+  /* ---------- Matchen: bäst av tre ronder ---------- */
+
+  // Även matchen är ren data som aldrig ändras på plats:
+  //   first    den som började rond ett
+  //   round    ronden som spelas eller nyss tog slut, 1–3 (en omspelad rond behåller sitt nummer)
+  //   starter  den som började den
+  //   wins     vunna ronder per spelare
+  //   stones   alla stenar per spelare hittills i matchen
+  //   winner   0 eller 1 när matchen är vunnen, annars null
+  //   next     { round, starter, why } när en rond är slut och en ny väntar, annars null
+  // why säger varför den spelaren börjar: "replay" (oavgjord rond spelas om),
+  // "turn" (den andras tur), "most" (flest stenar i matchen) eller "coin" (slantsingling).
+  const WHY = ["replay", "turn", "most", "coin"];
+  const WINS_NEEDED = 2;
+
+  function createMatch(starter = 0) {
+    if (starter !== 0 && starter !== 1) throw new Error("Ogiltig startspelare: " + starter);
+    return { first: starter, round: 1, starter, wins: [0, 0], stones: [0, 0], winner: null, next: null };
+  }
+
+  // Räknar in en avslutad rond och bestämmer direkt vem som börjar nästa.
+  // flip är slantsinglingen och ger 0 eller 1.
+  function finishRound(match, state, flip = () => (Math.random() < 0.5 ? 0 : 1)) {
+    if (match.winner !== null || match.next) throw new Error("Ingen rond pågår i matchen");
+    if (!state.over) throw new Error("Ronden är inte slut");
+    const wins = match.wins.map((n, p) => n + (state.winner === p ? 1 : 0));
+    const stones = match.stones.map((n, p) => n + state.pits[STORES[p]]);
+    const done = { ...match, wins, stones };
+    if (state.winner === "draw") return { ...done, next: { round: match.round, starter: match.starter, why: "replay" } };
+    if (wins[state.winner] === WINS_NEEDED) return { ...done, winner: state.winner };
+    if (match.round === 1) return { ...done, next: { round: 2, starter: 1 - match.first, why: "turn" } };
+    const level = stones[0] === stones[1];
+    const starter = level ? flip() : stones[0] > stones[1] ? 0 : 1;
+    return { ...done, next: { round: 3, starter, why: level ? "coin" : "most" } };
+  }
+
+  function nextRound(match) {
+    if (!match.next) throw new Error("Ingen rond väntar i matchen");
+    return { ...match, round: match.next.round, starter: match.next.starter, next: null };
+  }
+
+  // Är en sparad eller mottagen match hel?
+  function isMatch(m) {
+    const player = (p) => p === 0 || p === 1;
+    const pair = (a) => Array.isArray(a) && a.length === 2 && a.every((n) => Number.isInteger(n) && n >= 0);
+    const round = (n) => n === 1 || n === 2 || n === 3;
+    if (!m || !player(m.first) || !player(m.starter) || !round(m.round) || !pair(m.wins) || !pair(m.stones)) return false;
+    const won = m.wins.indexOf(WINS_NEEDED);
+    const played = m.wins[0] + m.wins[1];
+    if (Math.max(...m.wins) > WINS_NEEDED || played > 3) return false;
+    if (m.winner !== (won < 0 ? null : won)) return false;
+    if (m.winner !== null) return m.next === null && played === m.round;
+    if (m.next === null) return played === m.round - 1;
+    return Boolean(m.next) && round(m.next.round) && player(m.next.starter) && WHY.includes(m.next.why) && played === m.next.round - 1;
+  }
+
+  return {
+    STORES, STONE_OPTIONS, MODES, createGame, legalMoves, play, pitsOf, isStore, ownerOf, oppositeOf,
+    createMatch, finishRound, nextRound, isMatch,
+  };
 });

@@ -5,7 +5,7 @@ Digitalt Kalaha för två spelare vid samma dator. Öppnas genom att dubbelklick
 Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 
 ## Uppbyggnad
-- `rules.js`: alla regler, helt utan koppling till skärmen. Ska kunna återanvändas för onlinespel.
+- `rules.js`: alla regler, även för matchen i bäst av tre, helt utan koppling till skärmen. Ska kunna återanvändas för onlinespel.
 - `ui.js`: startskärmen, brädet, animationerna och rutorna. Alla drag går genom `performMove`.
 - `glyphs.js`: loggans bokstäver och poängsiffrorna som egna ritade former.
 - `style.css`: utseendet. Allt på brädet räknas ut från `--pit`.
@@ -21,6 +21,7 @@ Version 2 (inte påbörjad): spela mot någon på en annan enhet via en länk.
 - Sista stenen i eget bo: extratur från valfri egen grop.
 - Sista stenen i en tom grop: turen är slut. På egen sida med stenar mittemot blir det först stöld.
 - Spelet slutar när en sida är tom. Den som har tom sida får motståndarens kvarvarande stenar, oavsett vem som gjorde sista draget.
+- Bäst av tre: reglerna för matchen står under "Bestämt om matchen" i `IDEER.md`.
 - Antalet stenar i de små groparna visas aldrig och ska inte gå att slå på, eftersom siffrorna hjälper för mycket (beslutat 1 januari 2027). Poängen i bona visas alltid, och skärmläsare får antalen upplästa.
 
 ## Regler

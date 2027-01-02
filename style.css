@@ -464,6 +464,46 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
   100% { opacity: 0; transform: scale(1); }
 }
 
+/* Slanten som avgör vem som börjar rond tre: en gul och en blå sida, med tjocklek */
+.coin {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 38%;
+  width: calc(var(--pit)*1.3);
+  height: calc(var(--pit)*1.3);
+  margin: calc(var(--pit)*-.65);
+  perspective: calc(var(--pit)*6);
+  pointer-events: none;
+}
+.disc { position: absolute; inset: 0; transform-style: preserve-3d; }
+.disc>* { --z: calc(var(--pit)*.06); position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; }
+.disc i { background: #a57a33; backface-visibility: visible; }
+.disc i:nth-child(1) { transform: translateZ(calc(var(--z)*-.9)); }
+.disc i:nth-child(2) { transform: translateZ(calc(var(--z)*-.54)); }
+.disc i:nth-child(3) { transform: translateZ(calc(var(--z)*-.18)); }
+.disc i:nth-child(4) { transform: translateZ(calc(var(--z)*.18)); }
+.disc i:nth-child(5) { transform: translateZ(calc(var(--z)*.54)); }
+.disc i:nth-child(6) { transform: translateZ(calc(var(--z)*.9)); }
+.disc span {
+  --me: var(--p0);
+  display: grid;
+  place-items: center;
+  transform: translateZ(var(--z));
+  background: linear-gradient(145deg,color-mix(in srgb,var(--me),white 55%),var(--me) 45%,color-mix(in srgb,var(--me),black 30%));
+  box-shadow: inset 0 0 0 calc(var(--pit)*.03) color-mix(in srgb,var(--me),white 35%),inset 0 0 0 calc(var(--pit)*.1) color-mix(in srgb,var(--me),black 12%),inset 0 0 0 calc(var(--pit)*.12) color-mix(in srgb,var(--me),black 42%);
+  color: color-mix(in srgb,var(--me),black 62%);
+}
+.disc span[data-player="1"] { --me: var(--p1); transform: rotateX(180deg) translateZ(var(--z)); }
+.disc svg { width: 66%; height: 66%; filter: drop-shadow(0 1px 0 rgb(255 255 255/.5)); }
+.banner.under {
+  top: calc(38% + var(--pit)*1.02);
+  max-width: calc(100vw - 24px);
+  font-size: clamp(1.3rem,calc(var(--pit)*.36),2.6rem);
+  line-height: 1.2;
+  text-align: center;
+}
+
 /* Finalen: bokstavskulor faller ner i de tomma groparna, de sista stenarna hoppar av iver */
 .cell { transition: opacity .4s; }
 .finale .cell:not(.prize, .lettered) { opacity: .4; }
@@ -544,6 +584,14 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 @keyframes land { from { opacity: 0; transform: scale(.88); } }
 /* Kanten tänds i vinnarens färg när poängen har räknats klart */
 #end-card.lit { box-shadow: inset 0 0 0 3px var(--win),inset 0 0 16px -2px var(--win),0 0 34px 2px color-mix(in srgb,var(--win),transparent 35%),var(--wood); }
+/* En vunnen match lyser starkare och pulserar */
+#end-card.lit.final {
+  box-shadow: inset 0 0 0 4px var(--win),inset 0 0 26px var(--win),0 0 70px 12px color-mix(in srgb,var(--win),transparent 25%),var(--wood);
+  animation: land .45s cubic-bezier(.2,1.2,.4,1) both,shine 1.3s ease-in-out infinite alternate;
+}
+@keyframes shine {
+  to { box-shadow: inset 0 0 0 4px var(--win),inset 0 0 12px -2px var(--win),0 0 30px 0 color-mix(in srgb,var(--win),transparent 50%),var(--wood); }
+}
 #end-title {
   margin: 0;
   color: var(--win);
@@ -585,6 +633,37 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
   transform: scale(1.06);
   box-shadow: inset 0 11px 18px rgb(12 4 0/.85),0 0 0 4px var(--me),0 0 30px 4px color-mix(in srgb,var(--me),transparent 45%);
 }
+.right { display: grid; justify-items: center; width: 100%; min-width: 0; }
+/* Ställningen i en match: en kula per vunnen rond */
+.standing {
+  width: 100%;
+  margin-top: 20px;
+  padding: 11px 16px 13px;
+  border-radius: 18px;
+  background: rgb(28 12 3/.62);
+  box-shadow: inset 0 3px 7px rgb(10 3 0/.7),0 1px 1px rgb(255 215 160/.3);
+}
+.standing p { margin: 0 0 3px; font-size: 1rem; }
+.standing div { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0 14px; align-items: center; }
+.standing b { overflow-wrap: anywhere; line-height: 1.2; color: var(--p0); text-align: right; }
+.standing strong { font-size: 1.5rem; line-height: 1.2; white-space: nowrap; }
+.standing strong+b { color: var(--p1); text-align: left; }
+.holes { display: flex; gap: 10px; margin-top: 7px; justify-content: end; }
+.holes+.holes { grid-column: 3; justify-content: start; }
+.holes i {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #140803;
+  box-shadow: inset 0 3px 4px #000,0 0 0 1.5px rgb(234 223 198/.5);
+}
+.holes .glass { position: absolute; inset: 2px; border-radius: 50%; }
+.holes .new { animation: plop .45s .25s cubic-bezier(.4,0,.6,1.3) backwards; }
+@keyframes plop { from { opacity: 0; transform: translateY(-46px); } }
+/* I en match avslöjar raden och knappen hur ronden gick, så de väntar också */
+.next { transition: opacity .25s; }
+.in-match.counting .next { opacity: 0; transition: none; }
 .next { display: grid; justify-items: center; max-width: 100%; margin-top: 20px; }
 .next p { margin: 0 0 8px; overflow-wrap: anywhere; }
 .next p b { color: var(--turn); }
@@ -750,6 +829,8 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
   #go { min-width: 0; height: 44px; padding: 0 10px 3px; }
   .first { width: 8.4em; font-size: .95rem; }
   .first span { font-size: .85rem; line-height: 1.15; }
+  #end-card .standing { padding-inline: 4px; }
+  #end-card .standing b { font-size: .8rem; }
 }
 @media(min-width:700px) and (max-aspect-ratio:9/10) {
   .choices { margin-left: 56px; }
@@ -791,6 +872,8 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
   .field, .hole, #go, .plate, .well, .banner, .finale-sign, .bowl b, #end-card, #rules-dialog, .tag.on { border: 2px solid ButtonText; }
   .field:focus-within { outline: 3px solid Highlight; }
   .opt input:checked~.hole { background: Highlight; forced-color-adjust: none; }
+  .holes i, .disc span { border: 2px solid ButtonText; }
+  .holes .glass, .disc span { forced-color-adjust: none; }
   .stone, .hole .glass { forced-color-adjust: none; }
   .playable .well::after { border-color: Highlight; }
   #rules-dialog, #rules-dialog form, #end-card, .banner, .finale-sign { background: Canvas; }
@@ -825,6 +908,10 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
   .bowl { --h: 92px; }
   .bowl b { margin-bottom: 8px; }
   .bowls, .next { margin-top: 14px; }
+  .standing { margin-top: 10px; padding: 6px 10px 9px; }
+  .standing b { font-size: .9rem; }
+  .standing div { gap: 0 8px; }
+  .in-match .bowl { --h: 76px; }
   .next p { margin-bottom: 5px; }
   .links { margin-top: 4px; }
 }
@@ -841,6 +928,9 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
     border-radius: 32px;
   }
   .end-head, .bowls { grid-column: 1; }
-  .next { grid-column: 2; grid-row: 1/3; margin-top: 0; }
+  .right { grid-column: 2; grid-row: 1/3; }
+  .next, .standing { margin-top: 0; }
+  .standing+.next { margin-top: 12px; }
+  .standing[hidden]+.next { margin-top: 0; }
   .next .plate { min-height: 50px; }
 }

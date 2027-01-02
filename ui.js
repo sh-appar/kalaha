@@ -46,9 +46,10 @@
   const upright = matchMedia("(max-aspect-ratio: 9/10), (max-width: 640px) and (orientation: portrait)");
 
   let game = null; // ronden som pågår, eller null
+  let match = null; // matchen som ronden hör till, eller null när man spelar bara en
   let pending = null; // läget efter draget som just nu visas på skärmen
   let starter = 0; // vem som började den här ronden
-  let lastStarter = 1; // vem som började den senaste ronden där någon gjorde ett drag
+  let lastStarter = 1; // vem som började den senaste ronden eller matchen där någon gjorde ett drag
   let last = null; // [från, till] för senaste draget
   let stones = []; // alla stenar (element) på brädet
   let perPit = 0; // hur många stenar per grop som ligger framme
@@ -57,7 +58,8 @@
   let round = 0; // ökar när ronden lämnas, så att pågående animationer avbryts
 
   const playing = () => page.classList.contains("play");
-  const ongoing = () => game !== null && !game.over;
+  // Finns det något att gå tillbaka till? En match pågår även mellan ronderna.
+  const ongoing = () => game !== null && (!game.over || (match !== null && match.winner === null));
 
   // Väntar, men avbryter hela draget om ronden har lämnats under tiden.
   const CANCELLED = Symbol("avbrutet");
@@ -102,7 +104,7 @@
 
   /* ---------- Det som sparas i webbläsaren ---------- */
 
-  // Namn, val och ronden som pågår. Går det inte att spara fungerar spelet ändå.
+  // Namn, val och ronden eller matchen som pågår. Går det inte att spara fungerar spelet ändå.
   const KEY = "kalaha";
 
   function save() {
@@ -112,8 +114,10 @@
         names: fields.map((f) => f.value),
         stones: picked("stones"),
         mode: picked("mode"),
+        match: picked("match"),
         lastStarter,
-        round: state && !state.over ? { state, starter, last } : null,
+        // En match sparas även när ronden är slut, så att ställningen finns kvar.
+        round: state && (match || !state.over) ? { state, starter, last, match } : null,
       }));
     } catch { /* går inte att spara */ }
   }
@@ -125,22 +129,27 @@
     fields.forEach((f, p) => { f.value = tidy(names?.[p]); });
     if (!saved) return;
     if (saved.lastStarter === 0) lastStarter = 0;
-    for (const name of ["stones", "mode"]) {
+    for (const name of ["stones", "mode", "match"]) {
       document.querySelectorAll(`input[name=${name}]`).forEach((r) => { if (r.value === saved[name]) r.checked = true; });
     }
-    if (!sound(saved.round?.state)) return;
+    const held = saved.round?.match ?? null;
+    if (held && !R.isMatch(held)) return;
+    const over = held !== null && (held.next !== null || held.winner !== null);
+    if (!sound(saved.round?.state, over)) return;
     const { mode, stones, pits, current } = saved.round.state;
-    game = { mode, stones, pits, current, over: false, winner: null };
+    game = { mode, stones, pits, current, over, winner: !over ? null : pits[6] === pits[13] ? "draw" : pits[6] > pits[13] ? 0 : 1 };
+    match = held;
     starter = saved.round.starter === 1 ? 1 : 0;
     const isPit = (pit) => Number.isInteger(pit) && pit >= 0 && pit < 14;
     last = Array.isArray(saved.round.last) && saved.round.last.every(isPit) ? saved.round.last : null;
   }
 
-  // Är den sparade ronden hel och går att spela vidare?
-  function sound(s) {
+  // Är den sparade ronden hel? Är den slut ska alla stenar ligga i bona,
+  // annars ska det gå att spela vidare.
+  function sound(s, over) {
     return Boolean(s) && R.MODES.includes(s.mode) && R.STONE_OPTIONS.includes(s.stones) && (s.current === 0 || s.current === 1) &&
       Array.isArray(s.pits) && s.pits.length === 14 && s.pits.every((n) => Number.isInteger(n) && n >= 0) &&
-      s.pits.reduce((a, b) => a + b, 0) === s.stones * 12 && [0, 1].every((p) => R.pitsOf(p).some((i) => s.pits[i] > 0));
+      s.pits.reduce((a, b) => a + b, 0) === s.stones * 12 && [0, 1].every((p) => R.pitsOf(p).some((i) => s.pits[i] > 0) !== over);
   }
 
   /* ---------- Brädet ---------- */
@@ -483,12 +492,13 @@
     });
     showTags(turn);
     $("first").replaceChildren(bold(who(next)), " börjar");
-    if (ongoing()) $("first").insertAdjacentHTML("beforeend", "<span>Ronden ni spelar nu avslutas då.</span>");
+    if (ongoing()) $("first").insertAdjacentHTML("beforeend", `<span>${match ? "Matchen" : "Ronden"} ni spelar nu avslutas då.</span>`);
     $("result").hidden = !game?.over;
     page.classList.toggle("over", play && game.over);
     $("back").hidden = !ongoing();
+    $("back").textContent = match ? "Tillbaka till matchen" : "Tillbaka till ronden";
     page.classList.toggle("resume", ongoing());
-    if (game) $("word").querySelector("i").textContent = MODE_NAMES[game.mode];
+    if (game) $("word").querySelector("i").textContent = MODE_NAMES[game.mode] + (match ? `, rond ${match.round}` : "");
   }
 
   // Markerar gropen som spelades och var sista stenen hamnade.
@@ -499,8 +509,10 @@
     });
   }
 
-  function showBanner(text, player) {
+  // Med under = true ligger skylten under slanten i stället för mitt på brädet.
+  function showBanner(text, player, under = false) {
     const banner = $("banner");
+    banner.classList.toggle("under", under);
     banner.textContent = text;
     banner.style.setProperty("--me", `var(--p${player})`);
     banner.classList.remove("show");
@@ -558,15 +570,18 @@
     if (first !== undefined) cells[first].focus({ preventScroll: true });
   }
 
-  // Utan argument gäller valen på startskärmen. Spela igen skickar med den
-  // avslutade rondens val, och då går stenarna direkt från bona till groparna.
+  // Utan argument gäller valen på startskärmen. Spela igen och Nästa rond
+  // skickar med den avslutade rondens val, och då går stenarna direkt från
+  // bona till groparna.
   function start(again) {
     const { stones: count, mode } = again ?? { stones: Number(picked("stones")), mode: picked("mode") };
     const origins = again && stones.map((stone) => {
       const spot = new DOMMatrix(stone.style.transform);
       return [spot.e, spot.f];
     });
-    starter = 1 - lastStarter;
+    if (again && match?.next) match = R.nextRound(match);
+    else match = (again ? match : picked("match") === "three") ? R.createMatch(1 - lastStarter) : null;
+    starter = match ? match.starter : 1 - lastStarter;
     game = R.createGame({ stones: count, starter, mode });
     last = null;
     piles = deal();
@@ -575,7 +590,68 @@
     save();
     go("play", { pouring: true, glide: !again, origins });
     focusPit(true);
-    say(`Ny rond, ${MODE_NAMES[game.mode]}. ${who(starter)} börjar.`);
+    say(`${match ? `Bäst av tre, rond ${match.round}` : "Ny rond"}, ${MODE_NAMES[game.mode]}. ${who(starter)} börjar.`);
+  }
+
+  // Spela igen, Nästa rond, Spela om ronden och Ny match.
+  function playOn() {
+    if (match?.next?.why === "coin") toss(match.next.starter);
+    else start(game);
+  }
+
+  /* ---------- Slantsinglingen före rond tre ---------- */
+
+  // Vem som börjar är redan bestämt och sparat (match.next). Slanten visar det
+  // bara, så det går inte att kasta om genom att ladda om sidan.
+  let tossBegan = null; // när slanten kastades, eller null när ingen kastas
+
+  // Bitarna i slantens tjocklek, och sist en sida i varje spelares färg.
+  $("coin").firstElementChild.innerHTML = "<i></i>".repeat(6) + [0, 1].map((p) => `<span data-player="${p}">${glyph("K")}</span>`).join("");
+
+  async function toss(player) {
+    const coin = $("coin");
+    tossBegan = performance.now();
+    due = 0;
+    busy = true;
+    $("result").hidden = true;
+    document.activeElement?.blur(); // ingen markerad grop medan slanten snurrar
+    coin.hidden = false;
+    const landed = `rotateX(${player * 180}deg)`;
+    coin.firstElementChild.style.transform = landed;
+    if (!calm.matches) {
+      const up = cells[0].offsetWidth;
+      const [rise, fall] = ["cubic-bezier(.15, .6, .5, 1)", "cubic-bezier(.5, 0, .85, .4)"];
+      coin.animate([
+        { transform: `translateY(${up * 0.5}px) scale(.5)`, opacity: 0, easing: rise },
+        { opacity: 1, offset: 0.1 },
+        { transform: `translateY(${-up * 0.55}px) scale(1.25)`, offset: 0.45, easing: fall },
+        { transform: "none", offset: 0.82, easing: "ease-out" },
+        { transform: `translateY(${-up * 0.1}px)`, offset: 0.9, easing: "ease-in" },
+        { transform: "none" },
+      ], { duration: 1900 });
+      coin.firstElementChild.animate([
+        { transform: `rotateX(${player * 180 - 1800}deg)` },
+        { transform: landed, offset: 0.82 },
+        { transform: landed },
+      ], { duration: 1900 });
+    }
+    try {
+      await wait(calm.matches ? 200 : 1900);
+      showBanner(`${who(player)} börjar!`, player, true);
+      await wait(1300);
+    } catch (reason) {
+      if (reason === CANCELLED) return;
+      throw reason;
+    }
+    endToss();
+    start(game);
+  }
+
+  function endToss() {
+    tossBegan = null;
+    $("coin").hidden = true;
+    $("coin").getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    $("banner").classList.remove("show");
   }
 
   function back() {
@@ -586,12 +662,20 @@
     if (piles.flat().length !== stones.length || piles.flat().some((stone) => !present.has(stone))) setPiles();
     go("play");
     drop(fresh);
+    if (game.over) { // mellan två ronder
+      showResult(false);
+      return;
+    }
     focusPit(true);
-    say(`Ronden fortsätter. ${whose(game.current)} tur.`);
+    say(`${match ? "Matchen" : "Ronden"} fortsätter. ${whose(game.current)} tur.`);
   }
 
   // Lämnar spelet. Ett drag som pågår räknas som gjort.
   function leave() {
+    if (tossBegan !== null) {
+      round++;
+      endToss();
+    }
     if (pending) {
       round++;
       game = pending;
@@ -606,7 +690,10 @@
         return;
       }
     }
-    if (game.over) game = null;
+    if (!ongoing()) {
+      game = match = null;
+      save();
+    }
     const wanted = Number(picked("stones"));
     const fresh = perPit === wanted ? [] : stock(wanted);
     markLastMove(...(last ?? []));
@@ -632,7 +719,8 @@
     const result = R.play(game, pit);
     busy = true;
     pending = result.state;
-    lastStarter = starter; // nästa rond börjar den andra
+    lastStarter = match ? match.first : starter; // nästa rond eller match börjar den andra
+    if (match && pending.over) match = R.finishRound(match, pending);
     last = [pit, result.events.filter((e) => e.type === "sow").pop().pit];
     save(); // laddas sidan om mitt i draget är det ändå gjort
     sown = 0;
@@ -754,15 +842,23 @@
 
   // Ett tryck var som helst, Esc, mellanslag eller Enter hoppar till resultatet.
   // Den första sekunden räknas inte, så att trycket på gropen inte råkar göra det.
-  function skipFinale(e) {
-    if (finaleBegan === null || performance.now() - finaleBegan < 1000) return;
+  // Detsamma gäller slanten, och då börjar ronden direkt.
+  function skip(e) {
+    const began = finaleBegan ?? tossBegan;
+    if (began === null || performance.now() - began < 1000) return;
     if (document.querySelector("dialog[open]") || e.target.closest?.(".top button")) return;
     if (e.type === "keydown" && (e.repeat || !["Escape", " ", "Enter"].includes(e.key))) return;
     e.preventDefault();
-    leave();
+    if (finaleBegan !== null) {
+      leave();
+      return;
+    }
+    round++;
+    endToss();
+    start(game);
   }
-  addEventListener("click", skipFinale);
-  addEventListener("keydown", skipFinale);
+  addEventListener("click", skip);
+  addEventListener("keydown", skip);
 
   function endFinale() {
     finaleBegan = null;
@@ -870,21 +966,59 @@
   function showResult(party = true) {
     const [a, b] = [game.pits[6], game.pits[13]];
     const draw = game.winner === "draw";
-    $("end-title").textContent = draw ? "Oavgjort!" : `${who(game.winner)} vinner!`;
-    if (party) note = verdict(a, b); // "Visa resultatet" visar samma text igen
-    $("end-note").textContent = note;
+    const won = match !== null && match.winner !== null; // hela matchen är vunnen
+    const what = won ? " matchen" : match ? " ronden" : "";
+    $("end-title").textContent = draw ? "Oavgjort!" : `${who(game.winner)} vinner${what}!`;
+    if (party || !note) note = verdict(a, b); // "Visa resultatet" visar samma text igen
+    $("end-note").textContent = note(nickname(a > b ? 0 : 1), nickname(a > b ? 1 : 0));
     $("end-score").setAttribute("aria-label", `${who(0)}: ${stenar(a)}. ${who(1)}: ${stenar(b)}.`);
     document.querySelectorAll(".bowl span").forEach((el, p) => { el.textContent = nameOf(p); });
-    const next = 1 - lastStarter;
-    $("end-next").replaceChildren(bold(who(next)), " börjar");
+    const why = match?.next?.why;
+    const next = match?.next ? match.next.starter : 1 - lastStarter;
+    if (why === "coin") $("end-next").textContent = "Lika många stenar, slanten avgör!";
+    else $("end-next").replaceChildren(bold(who(next)), { replay: " börjar igen", most: " börjar, med flest stenar i matchen" }[why] ?? " börjar");
+    $("again").textContent = !match ? "Spela igen" : won ? "Ny match" : draw ? "Spela om ronden" : "Nästa rond";
+    $("change").hidden = match !== null && !won;
+    $("standing").hidden = match === null;
+    $("end-card").classList.toggle("in-match", match !== null);
+    $("end-card").classList.toggle("final", won);
     $("end-card").style.setProperty("--win", draw ? "var(--bone)" : `var(--p${game.winner})`);
-    $("end-card").style.setProperty("--turn", `var(--p${next})`);
+    $("end-card").style.setProperty("--turn", why === "coin" ? "var(--bone)" : `var(--p${next})`);
     say(`Ronden är slut. ${$("end-title").textContent}`);
     document.querySelectorAll("dialog[open]").forEach((d) => d.close("cancel"));
     $("end-dialog").returnValue = "";
     lockedUntil = party ? performance.now() + 700 : 0;
     $("end-dialog").showModal();
     celebrate([a, b], draw, party && !calm.matches);
+  }
+
+  // Ställningen i matchen, med en glaskula per vunnen rond. Medan poängen
+  // räknas visas ställningen före ronden, och sedan trillar den nya kulan ner.
+  function showStanding(counted, falling) {
+    const wins = match.wins.map((n, p) => n - (!counted && game.winner === p ? 1 : 0));
+    const row = document.createElement("div");
+    row.append(bold(nameOf(0)), Object.assign(document.createElement("strong"), { textContent: `${wins[0]} – ${wins[1]}` }), bold(nameOf(1)));
+    wins.forEach((won, p) => {
+      const holes = document.createElement("span");
+      holes.className = "holes";
+      holes.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 2; i++) {
+        const nr = p ? i : 1 - i; // fylls från mitten och utåt
+        const hole = document.createElement("i");
+        if (nr < won) {
+          const marble = document.createElement("span");
+          marble.className = "glass";
+          marble.style.setProperty("--g", GLASS[p ? 3 : 1]);
+          if (falling && p === game.winner && nr === won - 1) marble.classList.add("new");
+          hole.append(marble);
+        }
+        holes.append(hole);
+      }
+      row.append(holes);
+    });
+    const label = document.createElement("p");
+    label.textContent = counted && match.winner !== null ? "Matchen slutade" : "Ställning i matchen";
+    $("standing").replaceChildren(label, row);
   }
 
   // Raden under rubriken. me är vinnaren, you förloraren. Vid oavgjort används inga namn.
@@ -895,7 +1029,7 @@
     clear: [(me, you) => `Revansch, ${you}?`, (me) => `${me} hade ett ess i rockärmen.`, (me, you) => `Bättre lycka nästa gång, ${you}!`],
     crushing: [(me) => `${me} lämnade inte många smulor.`, (me, you) => `Ring efter förstärkning, ${you}!`, (me, you) => `Vad hände där, ${you}?`],
   };
-  let note = "";
+  let note = null; // texten som visas nu, en av funktionerna i VERDICTS
   const shownVerdict = {}; // senaste texten per nivå, så att ingen kommer två gånger i rad
 
   // Antalet stenar är alltid jämnt, så minsta möjliga skillnad är två.
@@ -906,8 +1040,7 @@
     const choices = VERDICTS[level].filter((text) => text !== shownVerdict[level]);
     const text = choices[Math.floor(Math.random() * choices.length)];
     shownVerdict[level] = text;
-    const winner = a > b ? 0 : 1;
-    return text(nickname(winner), nickname(1 - winner));
+    return text;
   }
 
   // Räknar upp poängen i samma takt för båda, så att vinnaren går om till sist.
@@ -934,7 +1067,9 @@
     const shown = [];
     const showScores = (part) => {
       const done = part === 1 && !draw;
+      const was = counting;
       counting = part < 1;
+      if (match && (!shown.length || was !== counting)) showStanding(!counting, party);
       card.classList.toggle("counting", counting);
       card.classList.toggle("lit", done);
       bowls.forEach((bowl, p) => {
@@ -1029,7 +1164,7 @@
   $("end-dialog").addEventListener("close", (e) => {
     cancelAnimationFrame(frame);
     const choice = e.target.returnValue;
-    if (choice === "again") start(game);
+    if (choice === "again") playOn();
     else if (choice === "change") leave();
     else $("result").focus({ preventScroll: true });
   });
@@ -1128,12 +1263,14 @@
   load();
   addMarble("stones", GLASS[0]);
   addMarble("mode", GLASS[3]);
-  if (ongoing()) { // ronden som pågick när sidan stängdes
+  addMarble("match", GLASS[2]);
+  if (game) { // ronden eller matchen som pågick när sidan stängdes
     stock(game.stones);
     setPiles();
     drawTitle();
     markLastMove(...(last ?? []));
     go("play", { glide: false });
+    if (game.over) showResult(false); // mellan två ronder, eller när matchen är vunnen
   } else {
     stock(Number(picked("stones")));
     drawTitle();

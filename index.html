@@ -19,11 +19,13 @@
   <div class="banner" id="banner" aria-hidden="true"></div>
   <div class="finale-sign" id="finale" aria-hidden="true"></div>
   <div id="stones" aria-hidden="true"></div>
+  <div class="coin" id="coin" aria-hidden="true" hidden><div class="disc"></div></div>
  </div>
  <div class="who" data-p="0"><label class="field only-start"><span class="sr-only">Namn på spelare 1</span><input maxlength="14" placeholder="Spelare 1" autocomplete="off" spellcheck="false" enterkeyhint="done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4.2L13.6 3.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L7.2 16zM11.8 5l3.2 3.2"/></svg></label><div class="tag only-play"></div></div>
  <div class="choices only-start">
   <fieldset><legend>I varje grop</legend><div class="pair"><label class="opt"><input type="radio" name="stones" value="4" checked><span class="hole"></span><b>4<i class="unit"> stenar</i></b></label><label class="opt"><input type="radio" name="stones" value="6"><span class="hole"></span><b>6<i class="unit"> stenar</i></b></label></div></fieldset>
   <fieldset><legend>Spelläge</legend><div class="pair"><label class="opt"><input type="radio" name="mode" value="classic" checked><span class="hole"></span><b>Klassiskt</b></label><label class="opt"><input type="radio" name="mode" value="avalanche"><span class="hole"></span><b>Lavin</b></label></div></fieldset>
+  <fieldset><legend>Ronder</legend><div class="pair"><label class="opt"><input type="radio" name="match" value="one" checked><span class="hole"></span><b>Bara en</b></label><label class="opt"><input type="radio" name="match" value="three"><span class="hole"></span><b>Bäst av tre</b></label></div></fieldset>
  </div>
  <div class="foot only-start"><p class="first" id="first"></p><button type="button" id="go" aria-describedby="first">Starta</button></div>
  <p class="sr-only" id="live" aria-live="polite"></p>
@@ -52,6 +54,8 @@
 </ul>
 <h3>När ronden är slut</h3>
 <p>När någon har sex tomma gropar får den spelaren alla stenar som motståndaren har kvar i sina. Nästa rond börjar den andra.</p>
+<h3>Bäst av tre</h3>
+<p>Den som först vinner två ronder vinner matchen. Blir en rond oavgjord spelar ni om den, och samma spelare börjar igen. Behövs en tredje rond börjar den som har samlat flest stenar i matchen. Har ni lika många avgör slanten.</p>
 </div>
 <div class="bar"><button type="submit" class="plate">Stäng</button></div></form></dialog>
 
@@ -67,12 +71,15 @@
         <div class="bowl" data-player="0"><b></b><span></span></div>
         <div class="bowl" data-player="1"><b></b><span></span></div>
       </div>
-      <div class="next">
-        <p id="end-next"></p>
-        <button type="submit" class="plate" value="again" aria-describedby="end-next" autofocus>Spela igen</button>
-        <div class="links">
-          <button type="submit" value="change">Ändra val</button>
-          <button type="submit" value="look">Se brädet</button>
+      <div class="right">
+        <div class="standing" id="standing" hidden></div>
+        <div class="next">
+          <p id="end-next"></p>
+          <button type="submit" class="plate" id="again" value="again" aria-describedby="end-next" autofocus>Spela igen</button>
+          <div class="links">
+            <button type="submit" id="change" value="change">Ändra val</button>
+            <button type="submit" value="look">Se brädet</button>
+          </div>
         </div>
       </div>
     </form>

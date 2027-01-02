@@ -155,3 +155,76 @@ test("20 000 slumpade partier: inga stenar försvinner och alla tar slut", () =>
     assert.equal(s.pits[6] + s.pits[13], stones * 12);
   }
 });
+
+/* ---------- Matchen ---------- */
+
+// En avslutad rond där spelare 0 fick a stenar och spelare 1 resten av 48.
+const ended = (a) => ({ over: true, winner: a === 24 ? "draw" : a > 24 ? 0 : 1, pits: [0,0,0,0,0,0,a,0,0,0,0,0,0,48 - a] });
+const noFlip = () => assert.fail("slanten ska inte användas");
+// Spelar ronder i följd och startar nästa emellan.
+const playMatch = (first, rounds, flip = noFlip) => rounds.reduce((m, a, i) => R.finishRound(i ? R.nextRound(m) : m, ended(a), flip), R.createMatch(first));
+
+test("match: 2–0 tar slut efter två ronder", () => {
+  const one = playMatch(0, [30]);
+  assert.deepEqual([one.wins, one.winner, one.next], [[1, 0], null, { round: 2, starter: 1, why: "turn" }]);
+  const two = playMatch(0, [30, 26]);
+  assert.deepEqual([two.wins, two.winner, two.next], [[2, 0], 0, null]);
+  assert.throws(() => R.nextRound(two));
+  assert.throws(() => R.finishRound(two, ended(30)));
+});
+
+test("match: flest stenar totalt börjar rond tre, oavsett vem som började rond ett", () => {
+  for (const first of [0, 1]) {
+    assert.deepEqual(playMatch(first, [40, 20]).next, { round: 3, starter: 0, why: "most" });
+    assert.deepEqual(playMatch(first, [10, 26]).next, { round: 3, starter: 1, why: "most" });
+  }
+  const m = playMatch(1, [40, 20, 22]);
+  assert.deepEqual([m.wins, m.winner], [[1, 2], 1]);
+});
+
+test("match: lika många stenar avgörs av slanten", () => {
+  for (const side of [0, 1]) {
+    const m = playMatch(0, [30, 18], () => side);
+    assert.deepEqual(m.next, { round: 3, starter: side, why: "coin" });
+    assert.equal(R.nextRound(m).starter, side);
+  }
+});
+
+test("match: oavgjord rond ger ingen poäng och spelas om med samma startspelare", () => {
+  const first = playMatch(0, [24]);
+  assert.deepEqual([first.wins, first.next], [[0, 0], { round: 1, starter: 0, why: "replay" }]);
+  const second = playMatch(0, [24, 30, 24]);
+  assert.deepEqual([second.wins, second.next], [[1, 0], { round: 2, starter: 1, why: "replay" }]);
+  // Slanten kastas inte om när rond tre spelas om.
+  let flips = 0;
+  const third = playMatch(0, [30, 18, 24, 24], () => { flips++; return 1; });
+  assert.deepEqual([third.next, flips], [{ round: 3, starter: 1, why: "replay" }, 1]);
+});
+
+test("match: en rond kan bara räknas en gång, och bara när den är slut", () => {
+  const m = playMatch(0, [30]);
+  assert.throws(() => R.finishRound(m, ended(30)));
+  assert.throws(() => R.finishRound(R.createMatch(0), R.createGame()));
+  assert.deepEqual(R.createMatch(0).wins, [0, 0]);
+});
+
+test("match: slumpade matcher tar slut, och är hela även efter att ha sparats", () => {
+  const whole = (m) => assert.ok(R.isMatch(JSON.parse(JSON.stringify(m))), JSON.stringify(m));
+  for (let n = 0; n < 2000; n++) {
+    let m = R.createMatch(n % 2);
+    for (;;) {
+      whole(m);
+      m = R.finishRound(m, ended(20 + Math.floor(Math.random() * 9)));
+      whole(m);
+      if (m.winner !== null) break;
+      m = R.nextRound(m);
+    }
+    assert.equal(m.wins[m.winner], 2);
+  }
+});
+
+test("match: trasiga matcher känns igen", () => {
+  const m = playMatch(0, [30]);
+  for (const bad of [null, {}, { ...m, wins: [3, 0] }, { ...m, wins: [2, 0] }, { ...m, next: null }, { ...m, winner: 0 },
+    { ...m, next: { ...m.next, why: "x" } }, { ...m, stones: [1] }, { ...m, first: 2 }]) assert.equal(R.isMatch(bad), false);
+});
