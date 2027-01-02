@@ -68,9 +68,19 @@
     const mine = round;
     const now = performance.now();
     due = Math.max(due, now - 100) + ms;
-    return new Promise((done, cancel) =>
-      setTimeout(() => (mine === round ? done() : cancel(CANCELLED)), Math.max(0, due - now))
-    );
+    const end = due;
+    return new Promise((done, cancel) => {
+      const finish = () => {
+        // Medan någon läser reglerna står draget still, och resten av väntan
+        // kommer när de har stängts.
+        if (rules.open) {
+          const left = Math.max(0, end - rulesOpened);
+          rules.addEventListener("close", () => setTimeout(finish, left), { once: true });
+        } else if (mine === round) done();
+        else cancel(CANCELLED);
+      };
+      setTimeout(finish, Math.max(0, end - now));
+    });
   }
 
   const say = (text) => { $("live").textContent = text; };
@@ -669,9 +679,9 @@
     (me, you) => `Tomt i skafferiet, ${you}!`,
     (me) => `${me} tar sista kakan!`,
     // Äventyrliga
-    (me) => `Kapten ${me} tar skatten!`,
+    (me) => `Kapten ${me} bordar skeppet!`,
     (me) => `${me} länsar brädet!`,
-    (me) => `${me} plundrar skeppet!`,
+    (me) => `${me} plundrar lastrummet!`,
     // Sportreferat
     (me) => `Och där slår ${me} till!`,
     (me) => `${me} från ingenstans!`,
@@ -680,11 +690,14 @@
     (me) => `Simsalabim, sa ${me}!`,
     // Nyheter
     (me, you) => `Senaste nytt: ${you} rånad!`,
-    (me) => `Utfärdad varning: ${me} är lös!`,
+    (me) => `Varning! ${me} är lös!`,
     // Överdrivet artiga
     (me, you) => `Så snällt av dig, ${you}!`,
     (me) => `${me} tackar och bugar!`,
   ];
+
+  // "Kapten Spelare 1" låter konstigt, så utan namn används färgen.
+  const nickname = (p) => (tidy(fields[p].value) ? who(p) : ["Gul", "Blå"][p]);
 
   // Texterna dras som ur en blandad kortlek, så att alla visas innan någon
   // kommer tillbaka. Nästa lek får inte börja med den som nyss visades.
@@ -703,7 +716,10 @@
     return drawn;
   }
 
+  let finaleBegan = null; // när finalen började, eller null när ingen visas
+
   function startFinale(player, from, store, text) {
+    finaleBegan = performance.now();
     $("finale").textContent = text;
     $("finale").dataset.player = player;
     page.style.setProperty("--turn", `var(--p${player})`);
@@ -736,7 +752,20 @@
     board.classList.add("finale");
   }
 
+  // Ett tryck var som helst, Esc, mellanslag eller Enter hoppar till resultatet.
+  // Den första sekunden räknas inte, så att trycket på gropen inte råkar göra det.
+  function skipFinale(e) {
+    if (finaleBegan === null || performance.now() - finaleBegan < 1000) return;
+    if (document.querySelector("dialog[open]") || e.target.closest?.(".top button")) return;
+    if (e.type === "keydown" && (e.repeat || !["Escape", " ", "Enter"].includes(e.key))) return;
+    e.preventDefault();
+    leave();
+  }
+  addEventListener("click", skipFinale);
+  addEventListener("keydown", skipFinale);
+
   function endFinale() {
+    finaleBegan = null;
     board.classList.remove("finale");
     board.querySelectorAll(".letter").forEach((ball) => ball.remove());
     cells.forEach((cell) => cell.classList.remove("prize", "lettered"));
@@ -810,7 +839,7 @@
       from.forEach((pit) => cells[pit].classList.add("just-stolen"));
       showBanner("Stöld!", player);
       say(`Stöld! ${who(player)} tar ${stenar(count)}.`);
-      await wait(750);
+      await wait(1150); // stenarna flyger först när skylten är borta
       from.forEach((pit) => cells[pit].classList.remove("just-stolen"));
       await moveToStore(from, store);
     },
@@ -818,8 +847,10 @@
       await wait(400);
       // Skärmläsare får veta vad som händer, skylten får vara rolig.
       say(`${who(player)} tar ${whose(1 - player)} ${count === 1 ? "sista sten" : `${count} sista stenar`}.`);
-      startFinale(player, from, store, drawText()(who(player), who(1 - player), count));
-      await wait(2300);
+      const text = drawText()(nickname(player), nickname(1 - player), count);
+      startFinale(player, from, store, text);
+      // Skylten är framme efter drygt en sekund. Långa texter får stå längre.
+      await wait(Math.max(2300, 2050 + 45 * text.length));
       await moveToStore(from, store);
       await wait(250);
       endFinale();
@@ -850,6 +881,7 @@
     say(`Ronden är slut. ${$("end-title").textContent}`);
     document.querySelectorAll("dialog[open]").forEach((d) => d.close("cancel"));
     $("end-dialog").returnValue = "";
+    lockedUntil = party ? performance.now() + 700 : 0;
     $("end-dialog").showModal();
     celebrate([a, b], draw, party && !calm.matches);
   }
@@ -865,9 +897,13 @@
     return "Total utklassning!";
   }
 
-  // Räknar upp poängen i samma takt för båda, så att vinnaren går om till sist,
-  // och låter glaskulor regna bakom rutan. Avbryts när rutan stängs.
+  // Räknar upp poängen i samma takt för båda, så att vinnaren går om till sist.
+  // Först då visas vem som vann och glaskulor regnar bakom rutan. Avbryts när
+  // rutan stängs.
   let frame = 0;
+  let counting = false;
+  let hurry = false; // någon tryckte för att slippa uppräkningen
+  let lockedUntil = 0; // så länge startar Spela igen och Ändra val ingenting
   function celebrate(scores, draw, party) {
     cancelAnimationFrame(frame);
     const bowls = [...document.querySelectorAll("#end-score .bowl")];
@@ -885,6 +921,8 @@
     const shown = [];
     const showScores = (part) => {
       const done = part === 1 && !draw;
+      counting = part < 1;
+      card.classList.toggle("counting", counting);
       card.classList.toggle("lit", done);
       bowls.forEach((bowl, p) => {
         const count = Math.min(scores[p], Math.round(most * part));
@@ -893,6 +931,7 @@
         bowl.classList.toggle("won", done && scores[p] === most);
       });
     };
+    hurry = false;
     showScores(party ? 0 : 1);
     if (!party) return;
 
@@ -909,11 +948,21 @@
 
     const begin = performance.now();
     let last = begin;
+    let revealed = 0;
     function tick(now) {
-      const time = Math.max(0, now - begin) / 1000;
       const dt = Math.min(0.033, Math.max(0, now - last) / 1000);
       last = now;
-      showScores(Math.min(1, Math.max(0, time - 0.3) / 1.6));
+      if (counting) {
+        showScores(hurry ? 1 : Math.min(1, Math.max(0, now - begin - 300) / 1600));
+        if (!counting) {
+          revealed = now;
+          // Ett tryck som var tänkt att skynda på ska inte starta en ny rond.
+          lockedUntil = Math.max(lockedUntil, now + 400);
+        }
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      const time = (now - revealed) / 1000;
       pen.clearRect(0, 0, width, height);
       pen.globalAlpha = Math.max(0, Math.min(1, (3.6 - time) / 0.6));
       for (const ball of balls) {
@@ -955,6 +1004,15 @@
     return image;
   }
 
+  // Ett tryck i samma stund som rutan öppnas får inte kasta bort resultatet.
+  $("end-dialog").addEventListener("click", () => {
+    if (!counting || performance.now() < lockedUntil) return;
+    hurry = true;
+    lockedUntil = performance.now() + 400;
+  });
+  $("end-card").addEventListener("submit", (e) => {
+    if (e.submitter?.value !== "look" && (counting || performance.now() < lockedUntil)) e.preventDefault();
+  });
   $("end-dialog").addEventListener("close", (e) => {
     cancelAnimationFrame(frame);
     const choice = e.target.returnValue;
@@ -965,7 +1023,9 @@
   $("result").addEventListener("click", () => showResult(false));
 
   const rules = $("rules-dialog");
+  let rulesOpened = 0;
   $("rules").addEventListener("click", () => {
+    rulesOpened = performance.now();
     rules.showModal();
     $("rules-text").scrollTop = 0;
     fadeRules();

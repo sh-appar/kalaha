@@ -414,6 +414,7 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 #rules-dialog li { position: relative; padding-left: 38px; }
 #rules-dialog li+li { margin-top: 8px; }
 #rules-dialog .glass { position: absolute; left: 2px; top: .1em; width: 24px; height: 24px; border-radius: 50%; }
+.theft { float: right; width: 168px; margin: 4px 0 4px 20px; }
 #rules-dialog .bar { --turn: var(--bone); flex: none; display: flex; justify-content: center; padding: 10px 20px 16px; }
 #rules-dialog .plate { min-width: 170px; min-height: 50px; font-size: 1.2rem; }
 
@@ -553,6 +554,12 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
   text-shadow: 0 2px 2px rgb(25 8 0/.85),0 0 14px rgb(25 8 0/.5);
 }
 #end-note { margin: 4px 0 0; font-size: 1.2rem; }
+/* Medan poängen räknas är vinnaren hemlig. Texten ligger på rubrikens plats, så att inget hoppar. */
+.end-head { position: relative; width: 100%; }
+.end-head .tally { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 1.5rem; font-weight: 700; opacity: 0; }
+#end-title, #end-note { transition: opacity .25s; }
+.counting :is(#end-title,#end-note) { opacity: 0; transition: none; }
+.counting .tally { opacity: 1; }
 .bowls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; margin-top: 22px; }
 .bowl { --me: var(--p0); --h: 128px; min-width: 0; color: var(--me); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .bowl[data-player="1"] { --me: var(--p1); }
@@ -786,15 +793,16 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
   .opt input:checked~.hole { background: Highlight; forced-color-adjust: none; }
   .stone, .hole .glass { forced-color-adjust: none; }
   .playable .well::after { border-color: Highlight; }
+  #rules-dialog, #rules-dialog form, #end-card, .banner, .finale-sign { background: Canvas; }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation: none!important; transition: none!important; }
 }
 
-/* Finalens skylt på höjden: den täcker boet som inte får några stenar */
+/* Finalens skylt på höjden: ytterst vid boet som inte får några stenar, så att poängen där syns */
 @media (max-aspect-ratio: 9/10), (max-width: 640px) and (orientation: portrait) {
-  .finale-sign { top: calc(100% - var(--pit) * .72); padding: .35em .9em .45em; border-radius: 16px; font-size: 1.15rem; }
-  .finale-sign[data-player="1"] { top: calc(var(--pit) * .72); }
+  .finale-sign { top: auto; bottom: -20px; translate: -50% 0; padding: .25em .9em .35em; border-radius: 16px; font-size: clamp(1.2rem,var(--pit)*.28,1.8rem); }
+  .finale-sign[data-player="1"] { top: -16px; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .banner.show { animation: show 1.2s both !important; }
@@ -803,6 +811,7 @@ dialog::backdrop { background: rgb(4 15 13/.74); }
 /* Rutorna på mobil */
 @media (max-width: 640px) and (orientation: portrait) {
   #rules-text { padding: 20px 20px 30px; }
+  .theft { float: none; display: block; margin: 6px 0 8px; }
   #end-card { padding: 26px 16px 12px; border-radius: 36px; }
   .bowls { gap: 8px; }
   .next .plate { min-width: 220px; }

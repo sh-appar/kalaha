@@ -41,6 +41,15 @@
 <h3>Sista stenen i ditt bo</h3>
 <p>Du får en extratur och väljer en ny grop.</p>
 <h3>Sista stenen i en tom grop</h3>
+<svg class="theft" viewBox="0 0 190 100" aria-hidden="true">
+<defs><radialGradient id="pit" cy=".62"><stop offset="0" stop-color="#5d351d"/><stop offset="1" stop-color="#2e180c"/></radialGradient><radialGradient id="shine" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-opacity=".45"/></radialGradient></defs>
+<rect width="190" height="100" rx="22" fill="#6b3f22"/>
+<circle cx="35" cy="27" r="20" fill="url(#pit)"/><circle cx="35" cy="73" r="20" fill="url(#pit)" stroke="#f4b84a" stroke-width="2.5"/>
+<rect x="139" y="9" width="40" height="82" rx="20" fill="url(#pit)" stroke="#f4b84a" stroke-width="2.5"/>
+<g class="stones"><circle cx="28" cy="22" r="6" fill="#3b6fd4"/><circle cx="42" cy="23" r="6" fill="#2f9e6b"/><circle cx="35" cy="35" r="6" fill="#c5304a"/><circle cx="35" cy="73" r="6" fill="#e0902f"/></g>
+<g fill="url(#shine)"><circle cx="28" cy="22" r="6"/><circle cx="42" cy="23" r="6"/><circle cx="35" cy="35" r="6"/><circle cx="35" cy="73" r="6"/></g>
+<g fill="none" stroke="#eadfc6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M63 27C88 27 98 37 126 43M117 35l9 8-11 5"/><path d="M63 73C88 73 98 63 126 57M115 52l11 5-9 8"/></g>
+</svg>
 <p>Turen går över. Är gropen din och det ligger stenar mittemot stjäl du dem först. De hamnar i ditt bo tillsammans med din sista sten.</p>
 <h3>När ronden är slut</h3>
 <p>Ronden slutar när någon har sex tomma gropar. Den spelaren får alla stenar som ligger kvar i motståndarens gropar. Spelar ni igen är det den andras tur att börja.</p>
@@ -53,6 +62,7 @@
       <div class="end-head">
         <h2 id="end-title"></h2>
         <p id="end-note"></p>
+        <p class="tally" aria-hidden="true">Räknar stenarna …</p>
       </div>
       <div class="bowls" id="end-score" role="img">
         <div class="bowl" data-player="0"><b></b><span></span></div>
