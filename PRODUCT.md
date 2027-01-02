@@ -20,7 +20,7 @@ Två personer delar en skärm, utan installation, konto eller server. Lavin-läg
 ## Operating Context
 - Spelas på dator eller mobil, med mus, tangentbord eller pekskärm. Båda spelarna tittar på samma skärm och turas om.
 - Öppnas genom att dubbelklicka på `index.html` eller via https://sh-appar.github.io/kalaha/.
-- Provat av användaren i Chrome på Samsung Galaxy S25 FE, innan finalen lades till. Safari och Firefox är inte provade.
+- Provat av användaren på Samsung Galaxy S25 FE, stående och liggande, 2 januari 2027 med finalen och de nya rutorna. Safari och Firefox är inte provade.
 
 ## Capabilities and Constraints
 - Två lägen: Klassiskt (förvalt) och Lavin. 4 eller 6 stenar i varje grop. Reglerna är bestämda av användaren och står i `CLAUDE.md`.

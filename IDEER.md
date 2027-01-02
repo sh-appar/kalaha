@@ -27,7 +27,7 @@ Bestämt om rutorna:
 - Regelrutan är grön duk med träkant. Vinstrutan är en träskylt med de ritade siffrorna.
 - Skyltens kant lyser i vinnarens färg när poängen har räknats klart (valt 1 januari 2027, i stället för att hela skylten lyser). Vid oavgjort lyser inget. En vunnen match ska lysa starkare och pulsera.
 - Vinnaren visas först när poängen har räknats klart. Innan dess står det "Räknar stenarna …".
-- Granskade 2 januari 2027. De elva viktigaste fynden är rättade, finputsen som är kvar står i `skisser/granskning-rutorna.md`. Inte provat på riktig telefon eller i Safari.
+- Granskade 2 januari 2027. De elva viktigaste fynden är rättade, finputsen som är kvar står i `skisser/granskning-rutorna.md`. Provat av användaren på Samsung Galaxy S25 FE, stående och liggande, och det fungerar bra. Inte provat i Safari.
 - "Se brädet" är kvar, och "Visa resultatet" överst tar en tillbaka till vinstrutan.
 - I en match heter knappen "Nästa rond", och varje vunnen rond blir en glaskula i ett hål under ställningen. "Ändra val" visas inte mitt i en match.
 
